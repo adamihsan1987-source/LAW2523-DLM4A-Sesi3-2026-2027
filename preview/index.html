@@ -164,6 +164,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .gbox h2{font-size:24px;margin-bottom:6px}.gbox p{margin:0 0 14px;color:var(--mute);font-size:15px}
 .gbox input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);letter-spacing:.25em;font-size:18px}
 .gbox .err{color:var(--bad);font-size:14px;min-height:22px;margin:8px 0 4px}
+.pdots{display:flex;justify-content:center;gap:14px;margin:6px 0 2px}.pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);display:block}.pdots i.on{background:var(--ink);border-color:var(--ink)}
+.pdots.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ppad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.ppad button{min-height:58px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:24px;font-weight:600;-webkit-tap-highlight-color:transparent;outline:none;transition:none}
+.ppad button:active,.ppad button:focus,.ppad button:hover{background:var(--card);border-color:var(--line);box-shadow:none}
+.ppad button.fn{font-size:15px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.pdots.shake{animation:none}}
 .gbox .row{display:flex;gap:8px;justify-content:flex-end}
 </style>
 <style>
@@ -264,11 +271,11 @@ table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
  <form class="gbox" id="gForm">
   <div class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
   <h2 id="gTitle">Lecturer access</h2>
-  <p>Type the lecturer password. You will enter automatically once it is correct.</p>
-  <label for="gPw" class="mute" style="display:block;margin:4px 0 8px;font-weight:600">Password</label>
-  <input id="gPw" type="password" inputmode="numeric" autocomplete="current-password">
-  <div class="err" id="gErr" aria-live="polite"></div>
-  <div class="row"><button type="button" class="btn" id="gCancel">Cancel</button><button type="submit" class="btn pri">Enter</button></div>
+  <p>Tap the password on the keypad. The number keys change position every time, and nothing you tap is shown.</p>
+  <div class="pdots" id="gDots" aria-label="Password digits entered"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="err" id="gErr" aria-live="polite" style="text-align:center"></div>
+  <div class="ppad" id="gPad"></div>
+  <div class="row"><button type="button" class="btn" id="gCancel">Cancel</button></div>
  </form>
 </div>
 
@@ -297,18 +304,21 @@ const PWH="84cc50ef34a9c7f2b04deada2275507a68c34444c3e5fc1f287864df6d27e82f";
 let unlocked=false;try{unlocked=sessionStorage.getItem("law_pen")===PWH}catch(e){}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function askPw(){return new Promise(res=>{
- const g=$("gate"),f=$("gForm"),pw=$("gPw"),er=$("gErr");let tries=0;
- pw.value="";er.textContent="";g.hidden=false;setTimeout(()=>pw.focus(),30);
- const done=v=>{g.hidden=true;f.onsubmit=null;$("gCancel").onclick=null;document.removeEventListener("keydown",k);res(v)};
- const k=e=>{if(e.key==="Escape")done(false)};document.addEventListener("keydown",k);
- $("gCancel").onclick=()=>done(false);
- const check=async(auto)=>{if(tries>=5){er.textContent="Too many attempts. Reload the page to try again.";pw.value="";return}
-  const v=pw.value.trim();if(!v)return;
-  if(await sha(v)===PWH){if(pw.value.trim()!==v)return;unlocked=true;try{sessionStorage.setItem("law_pen",PWH)}catch(x){}pw.oninput=null;done(true);return}
-  if(auto&&v.length<6){er.textContent="";return}
-  tries++;er.textContent="Wrong password. Attempt "+tries+" of 5.";pw.value="";pw.focus()};
- pw.oninput=()=>check(true);
- f.onsubmit=e=>{e.preventDefault();check(false)};
+ const g=$("gate"),f=$("gForm"),pad=$("gPad"),dots=$("gDots"),er=$("gErr");let tries=0,v="",busy=false;
+ const paint=()=>dots.querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on",i<v.length));
+ const shuffle=()=>{const n=[..."0123456789"];for(let i=n.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[n[i],n[j]]=[n[j],n[i]]}
+  pad.innerHTML=n.slice(0,9).map(d=>`<button type="button" data-d="${d}" aria-label="Digit">${d}</button>`).join("")+`<button type="button" class="fn" data-c="clr">Clear</button><button type="button" data-d="${n[9]}" aria-label="Digit">${n[9]}</button><button type="button" class="fn" data-c="del" aria-label="Delete">&#9003;</button>`};
+ const check=async()=>{if(busy)return;busy=true;const t=v;
+  if(await sha(t)===PWH){unlocked=true;try{sessionStorage.setItem("law_pen",PWH)}catch(x){}done(true);return}
+  tries++;v="";paint();dots.classList.remove("shake");void dots.offsetWidth;dots.classList.add("shake");
+  er.textContent=tries>=5?"Too many attempts. Reload the page to try again.":"Wrong password. Attempt "+tries+" of 5.";shuffle();busy=false};
+ const add=d=>{if(busy||tries>=5||v.length>=6)return;v+=d;paint();er.textContent="";if(v.length===6)check()};
+ const back=()=>{if(busy)return;v=v.slice(0,-1);paint()};
+ const done=ok=>{g.hidden=true;v="";paint();pad.innerHTML="";pad.onpointerdown=null;f.onsubmit=null;$("gCancel").onclick=null;document.removeEventListener("keydown",k);res(ok)};
+ const k=e=>{if(e.key==="Escape")return done(false);if(/^[0-9]$/.test(e.key)){e.preventDefault();add(e.key)}else if(e.key==="Backspace"){e.preventDefault();back()}};
+ pad.onpointerdown=e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();if(b.dataset.d!=null)add(b.dataset.d);else if(b.dataset.c==="del")back();else{v="";paint()}};
+ f.onsubmit=e=>e.preventDefault();
+ v="";paint();er.textContent="";shuffle();g.hidden=false;document.addEventListener("keydown",k);$("gCancel").onclick=()=>done(false);
 })}
 
 /* ---------- role & routing ---------- */
