@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAW2523 Business Law</title>
+<meta name="theme-color" content="#2346c4">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LAW2523">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>window.LAW_STUDENT_ONLY=true</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, friendly and professional; a course companion for DLM 4A.
+   IDEA: the college app pattern of Felo Asrama KPMBP: welcome screen, coloured top band, cards, bottom tabs.
+   PICTURE: six colourful topic cards, each a bound volume with its number.
+   COLOUR and TYPE: royal blue band, white cards on soft grey, sunny orange accent; Plus Jakarta Sans.
+   LAYOUT: user choice screen first, then app shell with header tabs (desktop) or bottom tabs (phone). */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#11141b);--card:light-dark(#fff,#1a1f2a);--ink:light-dark(#17203a,#eceff6);--mute:light-dark(#5b6580,#a3abc0);--line:light-dark(#e2e7f1,#2b3242);--pri:#2346c4;--pri2:light-dark(#2346c4,#8ea6ff);--tint:light-dark(#eaf0ff,#1b2440);--or:#f28c28;--ortint:light-dark(#fff3e6,#2e2414);--ok:light-dark(#16894a,#4cc777);--warn:light-dark(#c26a06,#f0a54a);--bad:light-dark(#c4302b,#f07a6e);--teal:light-dark(#0a8f8a,#3fc9c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:var(--ink);cursor:pointer;font-size:15px;white-space:nowrap}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.or{background:var(--or);border-color:var(--or);color:#fff}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.mute{color:var(--mute);font-size:14px}.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#pilih{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 80% at 50% 0%,#3a5ee6 0%,#2346c4 45%,#1a3399 100%);overflow-y:auto;display:grid;place-items:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+#pilih[hidden]{display:none}
+#pilih::after{content:"";position:fixed;left:0;right:0;bottom:0;height:6px;background:var(--or)}
+.pk{width:100%;max-width:440px;text-align:center;color:#fff}
+.plogo{width:112px;height:112px;margin:0 auto;background:#fff;border-radius:26px;display:grid;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.plogo svg{width:78px;height:78px}
+.pk h1{font-size:clamp(24px,6vw,30px);margin:18px 0 6px;color:#fff}
+.ps{margin:0;opacity:.85;font-size:14px}.pcls{display:inline-block;white-space:nowrap;font-size:20px;font-weight:800;opacity:1;color:#fff;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 14px;margin:6px 0}.pq{margin:28px 0 12px;font-weight:700;font-size:15px}
+.pc{display:grid;gap:14px}
+.po{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:18px;border-radius:18px;border:0;background:#fff;color:#17203a;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.18);transition:transform .15s}
+.po:hover{transform:translateY(-2px)}.po:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pi{width:54px;height:54px;border-radius:14px;display:grid;place-items:center}.pi svg{width:28px;height:28px}
+.pel .pi{background:#eaf0ff;color:#2346c4}.pen .pi{background:#fff1e3;color:#d9711a}
+.pen{box-shadow:inset 0 0 0 2px var(--or),0 8px 22px rgba(0,0,0,.18)}
+.pt b{display:block;font-size:19px;line-height:1.2}.pt small{display:block;color:#5b6580;font-size:14px;line-height:1.35;margin-top:3px}
+.pa{font-size:30px;color:#a0a8bd;line-height:1}
+.pf{margin-top:26px;font-size:12px;opacity:.75}
+</style>
+<section id="pilih" aria-labelledby="pilihT">
+ <div class="pk">
+  <div class="plogo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h26l12 12v38a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#eaf0ff" stroke="#2346c4" stroke-width="3.5"/><path d="M40 6v12h12" stroke="#2346c4" stroke-width="3.5"/><path d="M19 22h15M19 30h26M19 37h26" stroke="#2346c4" stroke-width="3.5"/><path d="M18 50c3-6 5-6 6-2s2 4 4 0 3-4 4 0 3 2 6-1" stroke="#f28c28" stroke-width="3.5"/><path d="M17 54h27" stroke="#2346c4" stroke-width="2" opacity=".5"/><circle cx="47" cy="48" r="6" fill="#f28c28"/><path d="M44.5 48l1.8 1.8 3.4-3.6" stroke="#fff" stroke-width="2.2"/></svg></div>
+  <h1 id="pilihT">Welcome to<br>LAW2523 Business Law</h1>
+  <p class="ps">Diploma in Integrated Logistics Management<br><span class="pcls">DLM 4A</span><br>Kolej Profesional MARA Bandar Penawar</p>
+  <p class="pq">Please choose your user type</p>
+  <div class="pc">
+   <button type="button" class="po pel" id="pPel"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/></svg></span><span class="pt"><b>Student</b><small>Topics, notes, slides, teaching videos and exercises</small></span><span class="pa" aria-hidden="true">›</span></button>
+   <button type="button" class="po pen" id="pPen"><span class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="pt"><b>Lecturer</b><small>Lecturer access only. Password required.</small></span><span class="pa" aria-hidden="true">›</span></button>
+  </div>
+  <p class="pf">Prepared by Adam Ihsan (Ai)</p>
+ </div>
+</section>
+
+<style>
+.top{background:var(--pri);color:#fff;padding:18px max(4vw,16px) 64px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
+.top .row{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between;position:relative;z-index:1}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:48px;height:48px;flex:none;background:#fff;border-radius:14px;display:grid;place-items:center}.logo svg{width:32px;height:32px}
+.brand b{font-size:19px;font-weight:800;display:block}.brand small{opacity:.85;font-size:13px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px}
+nav.tabs a.on{background:#fff;color:var(--pri)}
+main{max-width:1100px;margin:-44px auto 0;padding:0 max(4vw,16px);position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
+.ttl{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ttl h2{font-size:clamp(22px,3vw,28px)}
+.siapa{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:12px}
+.siapa b{color:var(--ink)}.siapa .lec{color:#d9711a}
+.bnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:11px;font-weight:600;text-decoration:none;color:var(--mute);min-height:58px}
+.bnav a.on{color:var(--pri2)}.bnav svg{width:24px;height:24px}
+@media(max-width:760px){nav.tabs{display:none}.bnav{display:grid}.brand small{display:none}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .25s;z-index:100;pointer-events:none}.toast.on{opacity:1}
+</style>
+<header class="top"><div class="row">
+ <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h26l12 12v38a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#eaf0ff" stroke="#2346c4" stroke-width="3.5"/><path d="M40 6v12h12" stroke="#2346c4" stroke-width="3.5"/><path d="M19 22h15M19 30h26M19 37h26" stroke="#2346c4" stroke-width="3.5"/><path d="M18 50c3-6 5-6 6-2s2 4 4 0 3-4 4 0 3 2 6-1" stroke="#f28c28" stroke-width="3.5"/><path d="M17 54h27" stroke="#2346c4" stroke-width="2" opacity=".5"/><circle cx="47" cy="48" r="6" fill="#f28c28"/><path d="M44.5 48l1.8 1.8 3.4-3.6" stroke="#fff" stroke-width="2.2"/></svg></span>
+  <div><b>LAW2523 Business Law</b><small>DLM 4A · Kolej Profesional MARA Bandar Penawar</small></div></div>
+ <nav class="tabs" id="tabs"></nav>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.facts div{background:var(--tint);border-radius:14px;padding:12px;text-align:center}
+.facts b{display:block;font-size:26px;color:var(--pri2)}.facts span{font-size:13px;color:var(--mute);font-weight:600}
+.tgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.tc:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,32,58,.10)}
+.tno{width:64px;height:76px;border-radius:10px 10px 6px 6px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:28px;box-shadow:inset -6px 0 0 rgba(0,0,0,.15),inset 4px 0 0 rgba(255,255,255,.18)}
+.tc b{display:block;font-size:17px;line-height:1.25}.tc small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:24px;line-height:1;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--line);color:var(--mute);white-space:nowrap;vertical-align:middle;text-align:center}
+.chip.or{background:var(--ortint);color:#b85d0f}.chip.bl{background:var(--tint);color:var(--pri2)}
+.ann{border-radius:14px;padding:14px 16px;border:1px dashed var(--line);color:var(--mute)}
+</style>
+
+<style>
+.thead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.thead .tno{flex:none}
+.thead h2{font-size:clamp(22px,3vw,30px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.subs{list-style:none;margin:0;padding:0}
+.subs li{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}.subs li:first-child{border-top:0}
+.subs li b{flex:none;font-size:13px;color:var(--pri2);background:var(--tint);border-radius:8px;padding:2px 8px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}}
+.rc{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.rc .ri{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}.rc .ri svg{width:24px;height:24px}
+.rc h3{font-size:17px}.rc p{margin:0;color:var(--mute);font-size:14px}
+</style>
+
+<style>
+.atabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:6px 0 14px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.fld input,.fld select,textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+textarea{width:100%;min-height:110px;padding:10px 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:flex;gap:4px;flex-wrap:wrap}.st button{min-width:46px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.st button[aria-pressed=true][data-s=H]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.st button[aria-pressed=true][data-s=L]{background:var(--warn);color:#fff;border-color:var(--warn)}
+.st button[aria-pressed=true][data-s=MC]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.st button[aria-pressed=true][data-s=SL]{background:#7b4bd6;color:#fff;border-color:#7b4bd6}
+.st button[aria-pressed=true][data-s=TH]{background:var(--bad);color:#fff;border-color:var(--bad)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:6px 0 14px}
+.counts div{border-radius:14px;padding:10px 12px;background:var(--tint)}
+.counts b{display:block;font-size:24px}.counts span{font-size:13px;color:var(--mute);font-weight:600}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px;flex:1}.meter i{display:block;height:100%}
+.msg{padding:10px 14px;border-radius:12px;background:var(--ortint);font-size:15px;margin:10px 0}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+
+<style>
+.gate{position:fixed;inset:0;background:rgba(15,22,45,.6);display:grid;place-items:center;padding:16px;z-index:90}
+.gate[hidden]{display:none}
+.gbox{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;width:min(400px,100%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.gbox .gi{width:54px;height:54px;border-radius:14px;background:#fff1e3;color:#d9711a;display:grid;place-items:center;margin-bottom:12px}.gbox .gi svg{width:28px;height:28px}
+.gbox h2{font-size:24px;margin-bottom:6px}.gbox p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.gbox input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);letter-spacing:.25em;font-size:18px}
+.gbox .err{color:var(--bad);font-size:14px;min-height:22px;margin:8px 0 4px}
+.gbox .row{display:flex;gap:8px;justify-content:flex-end}
+</style>
+<style>
+.weeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.weeks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wk{border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wk.sel{border-color:var(--pri2);background:var(--tint)}
+.wk b{grid-column:1/-1;font-size:13px;text-align:center}
+.mt{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.mt.done{background:light-dark(#e3f5ea,#14301f);border-color:var(--ok);color:var(--ok)}
+.mt.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}.legend span{display:flex;gap:6px;align-items:center}
+.lg{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:var(--card);display:inline-block}.lg.done{background:light-dark(#e3f5ea,#14301f);border-color:var(--ok)}.lg.on{background:var(--pri);border-color:var(--pri)}
+.okbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:light-dark(#e9f7ef,#122a1b);border:1px solid light-dark(#b8e3c8,#245a37);box-shadow:inset 4px 0 0 var(--ok);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.okbar>span:nth-child(2){flex:1;min-width:200px}
+.okic{width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.okbar.fresh{animation:pop .6s ease}@keyframes pop{0%{transform:scale(.97);opacity:.4}100%{transform:none;opacity:1}}
+.st button:disabled{opacity:.55;cursor:default}
+</style>
+<main id="app"></main>
+<nav class="bnav" id="bnav"></nav>
+<style>
+.qrcard{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ortint);border-radius:14px;padding:14px;margin:4px 0 14px}
+.qrcard .acts2{display:flex;gap:8px;flex-wrap:wrap}.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip.okc{background:light-dark(#e3f5ea,#14301f);color:var(--ok)}
+#qrov{position:fixed;inset:0;z-index:95;background:radial-gradient(120% 80% at 50% 0%,#3a5ee6 0%,#2346c4 45%,#1a3399 100%);color:#fff;overflow:auto;padding:clamp(16px,3vw,36px)}
+#qrov[hidden]{display:none}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1200px;margin:0 auto 18px}
+.qh b{font-size:clamp(18px,2.4vw,26px)}.qh span{opacity:.85}
+.qgrid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media(max-width:760px){.qgrid{grid-template-columns:minmax(0,1fr)}}
+#qrImg{background:#fff;border-radius:24px;padding:14px;aspect-ratio:1;max-width:min(100%,62vh);margin:0 auto;width:100%}#qrImg svg{width:100%;height:100%;display:block}
+.qc{text-align:center}.qc small{font-weight:700;letter-spacing:.04em;opacity:.85}
+#qrCode{font-size:clamp(64px,12vw,150px);font-weight:800;line-height:1;margin:8px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.qbar{height:10px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;max-width:420px;margin:0 auto}#qrBar{height:100%;background:var(--or);width:100%}
+#qrLeft{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:18px 0 8px}#qrNote{max-width:440px;margin:0 auto;opacity:.9}
+.regbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:14px;padding:14px;margin-bottom:12px}.regbox .acts2{display:flex;gap:8px;flex-wrap:wrap}
+.cls{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;margin:0 0 12px}
+.calnote{font-size:14px}
+.clsrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.clsrow .lbl{font-size:13px;color:var(--mute);font-weight:700}
+.clsrow.chk{cursor:pointer}.clsrow.chk input{width:20px;height:20px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);padding:4px;border-radius:12px}
+.seg button{min-height:38px;border:0;border-radius:9px;background:transparent;font-weight:700;padding:0 12px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}.seg button:disabled{cursor:default;opacity:.7}
+.blt{display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:10px;font-weight:800;background:var(--or);color:#fff;border-radius:6px;padding:3px 6px;vertical-align:middle}
+.wk.blw{background:var(--ortint)}.mt sup{font-size:9px;margin-left:2px}
+.wkchk{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;color:var(--ink);font-weight:600}.wkchk label{display:flex;gap:4px;align-items:center}
+.ttwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.tt{min-width:900px;border-collapse:collapse;table-layout:fixed;font-size:13px}
+table.tt th,table.tt td{border:1px solid var(--line);padding:6px;text-align:center;height:64px}
+table.tt thead th{height:auto;font-size:13px}table.tt thead small{font-weight:600;color:var(--mute)}
+table.tt tbody th{width:56px}table.tt tr.today th{background:var(--pri);color:#fff}
+.tts{font-size:13px;line-height:1.3}.tts.law{background:var(--pri);color:#fff}.tts.law span{opacity:.85}.tts.asm{background:var(--tint)}.tts.fri{background:light-dark(#e3f5ea,#14301f)}.tts.lunch{background:var(--bg);color:var(--mute);writing-mode:vertical-rl;font-weight:700}
+table.cal tr.today td{background:var(--tint)}table.cal tr.nw td{color:var(--mute);background:var(--bg)}table.cal tr.blr td:first-child{box-shadow:inset 3px 0 0 var(--or)}
+.keyd{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.keyd div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.keyd span{color:var(--mute);font-size:14px}
+.ttl{align-items:center}.ttl.mh{align-items:flex-end}
+.subs li{align-items:center}.subs li b{min-width:42px;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{text-align:center;padding:0 4px;line-height:1.2;white-space:nowrap;font-size:14px}@media(max-width:420px){.seg button{font-size:12.5px}}
+.clsrow.chk{flex-wrap:nowrap;align-items:flex-start}.clsrow.chk input{flex:none;margin-top:2px}
+.st{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px;max-width:340px}.st button{min-width:0;padding:0}
+.delw{display:flex;flex-wrap:wrap;gap:6px}.delw button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;padding:0 12px}
+.siapa{flex-wrap:nowrap}.siapa>span{min-width:0}
+.facts div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+@media(max-width:600px){.stack td.stc{padding-inline-start:0}.stack td.stc::before{float:none;display:block;width:auto;margin:0 0 6px}
+.setg{grid-template-columns:minmax(0,1fr)}.setg>*{grid-column:auto!important}}
+.sowt ul{margin:4px 0 0;padding-left:18px}.sowt li{margin:2px 0}.sowt td{vertical-align:top}table.sowt tr.today td{background:var(--tint)}
+.tc.sowc{margin-bottom:14px;border:2px solid var(--or)}
+.facts.f4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.facts.f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rule{margin-top:14px;background:var(--tint);border-radius:12px;padding:12px 14px;font-size:14px}
+.chip.bad{background:light-dark(#fde8e7,#3a1715);color:var(--bad)}
+.lnk{background:none;border:0;padding:0;color:var(--pri2);font-weight:700;cursor:pointer;text-align:left;font-size:inherit}
+.bars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;align-items:end;height:180px}
+.bcol{display:flex;flex-direction:column;align-items:center;height:100%;gap:3px}.bt{flex:1;width:100%;background:var(--line);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden}.bt i{display:block;width:100%}
+.bv{font-size:10px;color:var(--mute);height:14px}.bl{font-size:10px;color:var(--mute);height:14px;white-space:nowrap}
+@media(max-width:600px){.bv{display:none}}
+.gridwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px}
+table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:1100px}
+table.grid th,table.grid td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.grid thead th{position:sticky;top:0;background:var(--card);z-index:2;font-size:12px}
+table.grid .sn{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;min-width:200px;max-width:260px;white-space:normal;padding-left:10px}
+table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
+.g{width:34px;font-weight:700}.gH{color:var(--ok)}.gL{color:var(--warn)}.gMC{color:var(--teal)}.gSL{color:#7b4bd6}.gTH{background:light-dark(#fde8e7,#3a1715);color:var(--bad)}
+.pill2{padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;line-height:1}
+.setg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.setg input,.setg select{width:100%}
+.modal{position:fixed;inset:0;background:rgba(15,22,45,.55);display:grid;place-items:center;padding:16px;z-index:85}
+.mbox{background:var(--card);border-radius:20px;padding:22px;width:min(760px,100%);max-height:92vh;overflow:auto}
+.regstat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}.regstat>div{flex:1;min-width:200px}
+.impbox{border:2px solid var(--pri2);border-radius:14px;padding:14px;margin-bottom:12px}
+#qrov.reg #qrExt,#qrov.reg .qbar{display:none}#qrov.reg #qrCode{font-size:clamp(48px,8vw,96px)}
+</style>
+<div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR check-in">
+ <div class="qh"><div><b>LAW2523 Business Law · DLM 4A</b><br><span id="qrWk"></span></div><div style="display:flex;gap:8px"><button class="btn" id="qrExt">+2 minutes</button><button class="btn or" id="qrClose">Close</button></div></div>
+ <div class="qgrid"><div id="qrImg"></div><div class="qc"><small>SESSION CODE</small><div id="qrCode">----</div><div class="qbar"><div id="qrBar"></div></div><div id="qrLeft"></div><p id="qrNote"></p></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
+ <form class="gbox" id="gForm">
+  <div class="gi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+  <h2 id="gTitle">Lecturer access</h2>
+  <p>Type the lecturer password. You will enter automatically once it is correct.</p>
+  <label for="gPw" class="mute" style="display:block;margin:4px 0 8px;font-weight:600">Password</label>
+  <input id="gPw" type="password" inputmode="numeric" autocomplete="current-password">
+  <div class="err" id="gErr" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn" id="gCancel">Cancel</button><button type="submit" class="btn pri">Enter</button></div>
+ </form>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TOPICS=[
+ {n:1,name:"Malaysian Legal System",c:"#2346c4",d:"The foundation of the Malaysian legal system: the sources of law and the court structure that frame every other topic.",subs:["1.1 Definition & aim of law","1.2 Classification of law","1.3 Sources of Malaysian law","1.4 Malaysian constitution","1.5 Judicial system in Malaysia","1.6 Alternative Dispute Resolution"],wk:"Weeks 1-2"},
+ {n:2,name:"Law of Contract",c:"#0a8f8a",d:"Contracts Act 1950: how a contract is formed, when it is valid, and what happens when it is breached.",subs:["2.1 Definition of contract","2.2a Proposal","2.2b Acceptance","2.2c Consideration","2.2d Intention to create legal relations","2.2e Legal capacity","2.2f Free consent"],wk:"Weeks 3-5"},
+ {n:3,name:"Legal Aspect of E-Commerce",c:"#7b4bd6",d:"The laws governing online transactions, electronic messages, computer crimes, payment systems and digital signatures.",subs:["3.1 Laws governing e-commerce in Malaysia","3.2 Electronic Commerce Act 2006","3.3 Computer Crimes Act 1997","3.4 Financial Services Act 2013 & Islamic Financial Services Act 2013","3.5 Digital Signature Act 1997"],wk:"Weeks 6-7"},
+ {n:4,name:"Law of Sale of Goods",c:"#e2761b",d:"Sale of Goods Act 1957: contract terms, transfer of property, performance of the contract and remedies for sellers and buyers.",subs:["4.1 Introduction to Sale of Goods","4.2 Terms of Contract","4.3 Transfer of Ownership","4.4 Performance of the Contract","4.5 Remedies for Breach of Contract"],wk:"Weeks 8-10"},
+ {n:5,name:"Consumer Protections",c:"#d6336c",d:"Consumer Protection Act 1999: consumer rights, guarantees and how to claim when goods or services are faulty.",subs:["4.6 Consumer Protection under Consumer Protection Act 1999"],wk:"Weeks 8-10 (SOW 4.6)"},
+ {n:6,name:"Law of Agency",c:"#1d8fd6",d:"The principal and agent relationship: creation of agency, duties, authority, liability to third parties and termination.",subs:["5.1 Introduction to law of agency","5.2 Creation of agency","5.3 The authority of an agent","5.4 Duties of an agent and a principal","5.5 Categories of principal and the effects of the contract made by agent","5.6 Termination of an agency contract"],wk:"Weeks 11-12"}
+];
+const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',desk:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11l2 2 4-4"/>',nota:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7"/>',slaid:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4 M8 20h8"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/>',latihan:'<path d="M4 12l5 5L20 6"/>',swap:'<path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/>',back:'<path d="M15 18l-6-6 6-6"/>'};
+const svg=(n,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${s?` style="width:${s}px;height:${s}px;flex:none"`:""}>${IC[n]}</svg>`;
+const RES=[["nota","Notes","Concise notes for each subtopic with key sections and cases.","#2346c4","var(--tint)"],["slaid","Slides","Lecture slides for revision.","#0a8f8a","light-dark(#e3f6f5,#132e2d)"],["video","Teaching videos","Animated videos with subtitles.","#d6336c","light-dark(#fde8ef,#33161f)"],["latihan","Exercises","MCQ, True/False and ILAC scenario questions.","#e2761b","var(--ortint)"]];
+const NAV={student:[["home","Home","home"],["topics","Topics","book"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["report","Report","chart"]]};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)};
+let role=null,view="home",topicN=1,matTab="nota";
+
+/* ---------- password ---------- */
+const PWH="84cc50ef34a9c7f2b04deada2275507a68c34444c3e5fc1f287864df6d27e82f";
+let unlocked=false;try{unlocked=sessionStorage.getItem("law_pen")===PWH}catch(e){}
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function askPw(){return new Promise(res=>{
+ const g=$("gate"),f=$("gForm"),pw=$("gPw"),er=$("gErr");let tries=0;
+ pw.value="";er.textContent="";g.hidden=false;setTimeout(()=>pw.focus(),30);
+ const done=v=>{g.hidden=true;f.onsubmit=null;$("gCancel").onclick=null;document.removeEventListener("keydown",k);res(v)};
+ const k=e=>{if(e.key==="Escape")done(false)};document.addEventListener("keydown",k);
+ $("gCancel").onclick=()=>done(false);
+ const check=async(auto)=>{if(tries>=5){er.textContent="Too many attempts. Reload the page to try again.";pw.value="";return}
+  const v=pw.value.trim();if(!v)return;
+  if(await sha(v)===PWH){if(pw.value.trim()!==v)return;unlocked=true;try{sessionStorage.setItem("law_pen",PWH)}catch(x){}pw.oninput=null;done(true);return}
+  if(auto&&v.length<6){er.textContent="";return}
+  tries++;er.textContent="Wrong password. Attempt "+tries+" of 5.";pw.value="";pw.focus()};
+ pw.oninput=()=>check(true);
+ f.onsubmit=e=>{e.preventDefault();check(false)};
+})}
+
+/* ---------- role & routing ---------- */
+async function choose(r){
+ if(r==="lecturer"){
+  if(!unlocked&&!(await askPw()))return;
+  const ok=await canTeach();if(ok===false){toast("Lecturer mode is only available to the app owner and editors.");return}
+ }else{unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}store.set("law_role","student")}
+ role=r;$("pilih").hidden=true;go(r==="lecturer"?"desk":"home");
+}
+function showPicker(){role=null;unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}store.del("law_role");$("pilih").hidden=false;history.replaceState(null,"","#");window.scrollTo(0,0)}
+$("pPel").onclick=()=>choose("student");$("pPen").onclick=()=>choose("lecturer");
+function go(v,n){view=v;if(n)topicN=n;const h=v==="topic"?"topic-"+topicN:v;if(location.hash!=="#"+h)history.replaceState(null,"","#"+h);render();window.scrollTo({top:0})}
+function navHtml(cls){const cur=(view==="topic"||view==="sow")?"topics":view;return NAV[role].map(([k,l,i])=>`<a href="#${k}" data-go="${k}" class="${k===cur?"on":""}">${cls?svg(i):""}${l}</a>`).join("")}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();go(a.dataset.go)}const t=e.target.closest("[data-topic]");if(t){go("topic",+t.dataset.topic)}if(e.target.closest("[data-switch]"))showPicker()});
+
+function render(){
+ $("tabs").innerHTML=navHtml(false);const b=$("bnav");b.innerHTML=navHtml(true);b.style.gridTemplateColumns=`repeat(${NAV[role].length},minmax(0,1fr))`;
+ const who=SO?`<span class="mute">LAW2523 · DLM 4A · Session 3 2026/2027</span>`:role==="lecturer"?`<span class="mute">Signed in as: <b class="lec">Lecturer</b></span><button class="btn sm" data-switch>${svg("swap",18)}Lock &amp; switch</button>`:`<span class="mute">Viewing as: <b>Student</b></span><button class="btn sm" data-switch>${svg("swap",18)}Switch user</button>`;
+ $("app").innerHTML=`<div class="siapa">${who}</div>`+V[view]();
+ if(view==="attendance")bindAtt();if(view==="report")bindReport();
+}
+const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small><span class="chip or" style="margin-top:8px">Materials coming soon</span></span></button>`;
+const V={};
+V.home=()=>`<section class="card"><div class="hero"><div><span class="chip bl">Semester 4 · DLM 4A</span><h2 style="margin-top:10px">Business Law, made clear and practical</h2><p class="mute" style="font-size:16px;margin:0">Learn how Malaysian law shapes contracts, online trade, the sale of goods, consumer rights and agency in the logistics world.</p></div>
+ <div class="facts"><div><b>6</b><span>Topics</span></div><div><b>${TOPICS.reduce((a,t)=>a+t.subs.length,0)}</b><span>Subtopics</span></div><div><b>12</b><span>Weeks</span></div></div></div></section>
+ <section class="card"><div class="ttl"><h2>Topics</h2><a class="btn sm" href="#topics" data-go="topics">See all</a></div><button class="tc sowc" data-go="sow"><span class="tno" style="background:var(--or)">${svg("cal",30)}</span><span><b>Scheme of Work</b><small>Weekly plan and assessment dates</small></span></button><div class="tgrid">${TOPICS.map(tcard).join("")}</div></section>
+ <section class="card"><div class="ttl"><h2>Announcements</h2></div><div class="ann">No announcements yet. Class notices from your lecturer will appear here.</div></section>`;
+V.topics=()=>`<section class="card"><div class="ttl"><h2>All topics</h2><span class="mute">Tap a topic to open it</span></div><button class="tc sowc" data-go="sow"><span class="tno" style="background:var(--or)">${svg("cal",30)}</span><span><b>Scheme of Work</b><small>Course outcomes, weekly plan and assessments · Session 3 2026/2027</small><span class="chip bl" style="margin-top:8px">Start here</span></span></button><div class="tgrid">${TOPICS.map(tcard).join("")}</div><p class="note">Subtopics follow the LAW2523 Scheme of Work, Session 3 2026/2027.</p></section>`;
+V.topic=()=>{const t=TOPICS.find(x=>x.n===topicN)||TOPICS[0];return `<section class="card"><button class="btn sm" data-go="topics" style="margin-bottom:14px">${svg("back",18)}All topics</button>
+ <div class="thead"><span class="tno" style="background:${t.c}">${t.n}</span><div><span class="chip bl">Topic ${t.n}</span><h2 style="margin-top:6px">${t.name}</h2></div></div><p style="margin:0 0 20px;max-width:70ch">${t.d}</p>
+ <div class="cols"><div><h3 style="font-size:18px;margin-bottom:8px">Subtopics</h3><ul class="subs">${t.subs.map(x=>{const m=x.match(/^(\d\.\d+[a-f]?)\s+(.*)$/);return `<li><b>${m?m[1]:""}</b><span>${esc(m?m[2]:x)}</span></li>`}).join("")}</ul><p class="note">${esc(t.wk)} · following the LAW2523 Scheme of Work, Session 3 2026/2027.</p></div>
+ <div><h3 style="font-size:18px;margin-bottom:8px">Learning materials</h3><div class="res">${RES.map(([k,l,d,c,bg])=>`<div class="rc"><span class="ri" style="background:${bg};color:${c}">${svg(k)}</span><h3>${l}</h3><p>${d}</p><span class="chip or" style="align-self:flex-start">Coming soon</span></div>`).join("")}</div></div></div>
+ <div class="bar" style="margin-top:20px;justify-content:space-between">${t.n>1?`<button class="btn" data-topic="${t.n-1}">${svg("back",18)}Topic ${t.n-1}</button>`:"<span></span>"}${t.n<6?`<button class="btn pri" data-topic="${t.n+1}">Topic ${t.n+1} ›</button>`:""}</div></section>`};
+V.exercises=()=>`<section class="card"><div class="ttl"><h2>Reinforcement exercises</h2><span class="mute">By topic</span></div><div class="tgrid">${TOPICS.map(t=>`<div class="tc" style="cursor:default"><span class="tno" style="background:${t.c};height:64px">${t.n}</span><span><b>${t.name}</b><small>MCQ · True/False · ILAC scenarios</small><span class="chip or" style="margin-top:8px">Coming soon</span></span></div>`).join("")}</div></section>`;
+
+/* ---------- lecturer: desk & materials ---------- */
+V.desk=()=>{startData();const ws=sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id)),tot=ws.length;let avg="-";if(tot&&roster.length){let s=0;roster.forEach(p=>{let c=0;ws.forEach(x=>{const v=x.rec?.[p.id];if(v==="H"||v==="L")c++});s+=c/tot});avg=Math.round(s/roster.length*100)+"%"}
+ return `<section class="card"><div class="ttl"><h2>Lecturer desk</h2><span class="mute">LAW2523 · DLM 4A</span></div>
+ <div class="facts"><div><b>${roster.length}</b><span>Students</span></div><div><b>${tot}/24</b><span>Meetings recorded</span></div><div><b>${avg}</b><span>Average attendance</span></div></div>
+ <p class="note" id="modeNote">${modeNote}</p></section>
+ ${(()=>{const f=roster.map(p=>stat(p)).filter(x=>worst(x)!=="ok");const o=f.filter(x=>worst(x)==="over").length;return f.length?`<div class="okbar" style="background:var(--ortint);border-color:light-dark(#f6d3a8,#5a4220);box-shadow:inset 4px 0 0 var(--or)"><span class="okic" style="background:var(--or)">!</span><span><b>${o?`${o} student(s) have exceeded an absence limit.`:""} ${f.length-o?`${f.length-o} student(s) are one absence away from a limit.`:""}</b><br><span class="mute">Check the report and take early action.</span></span><button class="btn sm" data-go="report">Open report</button></div>`:""})()}
+ <section class="card"><div class="ttl"><h2>Quick actions</h2></div><div class="tgrid">
+  <button class="tc" data-go="attendance"><span class="tno" style="background:var(--ok);height:64px">${svg("users",30)}</span><span><b>Take attendance</b><small>Mark today's class and view the semester record</small></span></button>
+  <button class="tc" data-go="schedule"><span class="tno" style="background:var(--or);height:64px">${svg("cal",30)}</span><span><b>Timetable & calendar</b><small>SOW, this week, next class and key dates</small></span></button>
+  <button class="tc" data-go="materials"><span class="tno" style="background:var(--pri);height:64px">${svg("folder",30)}</span><span><b>Manage materials</b><small>Notes, slides and teaching videos by topic</small></span></button>
+ </div></section>`};
+V.materials=()=>{const lbl={nota:"Notes",slaid:"Slides",video:"Teaching videos"};return `<section class="card"><div class="ttl"><h2>Teaching materials</h2></div>
+ <div class="atabs" role="tablist">${Object.entries(lbl).map(([k,l])=>`<button role="tab" class="btn sm ${k===matTab?"pri":""}" data-mt="${k}" aria-selected="${k===matTab}">${l}</button>`).join("")}</div>
+ <table class="stack"><thead><tr><th>Topic</th><th>Subtopics</th><th>${lbl[matTab]}</th></tr></thead><tbody>${TOPICS.map(t=>`<tr><td><b>${t.n}.</b> ${t.name}</td><td>${t.subs.length} subtopics</td><td><span class="chip">Not uploaded yet</span></td></tr>`).join("")}</tbody></table>
+ <p class="note">${lbl[matTab]} will be linked here once the content is finalised, and will appear in the student view for each topic.</p></section>`};
+document.addEventListener("click",e=>{const m=e.target.closest("[data-mt]");if(m){matTab=m.dataset.mt;render()}});
+
+/* ---------- storage: shared db, else this browser ---------- */
+let db=null,user=null,roster=[],sessions=[],settings={formUrl:"",regUrl:"",mins:10},qrLogs={},started=false,modeNote="Checking data storage...";
+const ready=(async()=>{try{[db,user]=await Promise.all([window.claude?.use?.("db")??null,window.claude?.use?.("user")??null])}catch(e){db=null}})();
+async function canTeach(){await ready;if(!user)return null;try{const r=await user.canEdit();return r===null?null:!!r}catch(e){return null}}
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rer=()=>{if(role!=="lecturer"||!(view==="attendance"||view==="desk"||view==="report"||view==="schedule"))return;const a=document.activeElement;if(a&&$("app").contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=="file"){rer.p=true;a.addEventListener("blur",()=>{if(rer.p){rer.p=false;rer()}},{once:true});return}render()};
+async function startData(){
+ if(started)return;started=true;await ready;
+ if(!db){roster=LS.get("law_roster",[]);sessions=LS.get("law_sess",[]);settings={...settings,...LS.get("law_set",{})};qrLogs=LS.get("law_qr",{});modeNote="Local mode: attendance data is saved in this browser only.";rer();return}
+ modeNote="Attendance data is saved in the app's storage and can be opened from other devices. Only the owner and editors can see it.";
+ const timer=setTimeout(()=>{modeNote="Data storage cannot be reached yet. The data shown may not be up to date.";rer()},10000);
+ db.doc("kelas/dlm4a").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);roster=(s.exists&&Array.isArray(s.data().students))?s.data().students.map(x=>({...x})).sort(ord):[];rer()},()=>clearTimeout(timer));
+ db.doc("kelas/settings").onSnapshot(s=>{if(s.exists)settings={...settings,...s.data()};rer()},()=>{});
+ db.collection("kelas").onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith("qr-"))o[d.id.slice(3)]=d.data()});qrLogs=o;rer()},()=>{});
+ db.collection("kehadiran").onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()}));rer()},()=>{});
+}
+async function saveSettings(o){settings={...settings,...o};if(db){try{await db.doc("kelas/settings").set(JSON.parse(JSON.stringify(settings)))}catch(e){toast("Could not save settings.")}}else LS.set("law_set",settings)}
+async function saveQr(id,log){qrLogs[id]=log;if(db){try{await db.doc("kelas/qr-"+id).set(log)}catch(e){}}else LS.set("law_qr",qrLogs)}
+async function saveRoster(list){roster=list;if(db){try{await db.doc("kelas/dlm4a").set({students:list})}catch(e){toast("Could not save the student list.")}}else LS.set("law_roster",list)}
+async function saveSession(s){const i=sessions.findIndex(x=>x.id===s.id);if(i>=0)sessions[i]=s;else sessions.push(s);
+ if(db){const {id,...body}=s;try{await db.doc("kehadiran/"+id).set(body);toast("Attendance saved.")}catch(e){toast("Could not save. Please try again.")}}else{LS.set("law_sess",sessions);toast("Attendance saved in this browser.")}}
+
+/* ---------- lecturer: attendance (Week 1-12, 2 meetings) ---------- */
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const fmtD=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return y?`${d} ${MON[m-1]} ${y}`:""};
+const sidOf=(w,m)=>`W${String(w).padStart(2,"0")}_M${m}`;
+const wkSessions=()=>sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id));
+const findS=(w,m)=>sessions.find(s=>s.id===sidOf(w,m));
+const firstOpen=()=>{for(let w=1;w<=12;w++)for(let m=1;m<=2;m++)if(!findS(w,m))return[w,m];return[12,2]};
+const st={w:null,m:null,topik:1,rec:{},via:{},review:[],dirty:false,edit:false,justSaved:null};
+V.attendance=()=>{startData();
+ if(st.w===null){const td=todayISO();let hit=null;for(let w=1;w<=12&&!hit;w++)for(let m=1;m<=2;m++)if(planned(w,m)===td){hit=[w,m];break}[st.w,st.m]=hit||firstOpen()}
+ const ex=findS(st.w,st.m),locked=ex&&!st.edit;
+ if(ex&&!st.dirty){st.rec={...ex.rec};st.topik=ex.topik||st.topik;st.via={...(ex.via||{})};st.mode=ex.mode||"F2F";st.rep=!!ex.rep;st.rdate=ex.date||todayISO();st.rvenue=ex.rep?.venue||venueOf(st.w,st.m);st.rreason=ex.rep?.reason||""}
+ if(!ex&&!st.dirty&&st.modeFor!==sidOf(st.w,st.m)){st.modeFor=sidOf(st.w,st.m);st.mode=isBL(st.w)?"OL":"F2F";st.topik=(sowFor(st.w)||{}).t||st.topik;st.rep=false;st.rdate=todayISO();st.rvenue=S(st.m===1?"v1":"v2");st.rreason=""}
+ const c={H:0,L:0,MC:0,SL:0,TH:0};roster.forEach(p=>{const v=st.rec[p.id];if(v)c[v]++});
+ const btn=(p,s,l)=>`<button data-p="${esc(p.id)}" data-s="${s}" aria-pressed="${st.rec[p.id]===s}" ${locked?"disabled":""}>${l}</button>`;
+ const done=wkSessions().length;
+ const grid=Array.from({length:12},(_,i)=>{const w=i+1;return `<div class="wk ${w===st.w?"sel":""} ${isBL(w)?"blw":""}"><b>Week ${w}${isBL(w)?' <span class="blt">BL</span>':""}</b>${[1,2].map(m=>{const s=findS(w,m);const tag=s?(s.rep?"R":s.mode==="OL"?"OL":s.mode==="TASK"?"T":""):"";return `<button class="mt ${s?"done":""} ${w===st.w&&m===st.m?"on":""}" data-wk="${w}" data-mm="${m}" aria-label="Week ${w} meeting ${m}${s?", recorded":""}" title="${esc(fmtD(mDate(w,m)))}">${s?"✓ ":""}M${m}${tag?`<sup>${tag}</sup>`:""}</button>`}).join("")}</div>`}).join("");
+ const banner=ex?`<div class="okbar ${st.justSaved===ex.id?"fresh":""}"><span class="okic">✓</span><span><b>Attendance for Week ${st.w} · Meeting ${st.m} has been recorded.</b><br><span class="mute">Filled on ${esc(fmtD(ex.date))}${ex.topik?` · Topic ${esc(ex.topik)}`:""}. ${st.edit?"You are editing this record. Saving will replace it.":"This meeting is locked to prevent filling it twice."}</span></span>${st.edit?`<button class="btn sm" id="aCancelEdit">Cancel edit</button>`:`<button class="btn sm" id="aEdit">Edit record</button>`}</div>`:"";
+ return `<section class="card"><div class="ttl"><h2>Class attendance</h2><span class="chip bl">${done} of 24 meetings recorded</span></div>
+ <p class="mute" style="margin-top:0">${esc(modeNote)}</p>
+ <div class="weeks">${grid}</div>
+ <div class="legend"><span><span class="blt">BL</span> Blended learning week</span><span>R replacement · OL online · T online task</span><span><i class="lg done"></i>Recorded</span><span><i class="lg"></i>Not yet</span><span><i class="lg on"></i>Selected</span></div>
+ </section>
+ <section class="card"><div class="ttl mh"><div><h2 style="white-space:nowrap">Week ${st.w} · Meeting ${st.m}</h2><div class="mute" style="margin-top:4px;font-weight:600">${esc(DAYN[+S(st.m===1?"d1":"d2")]||"")} · ${esc(S("time"))}</div></div><span class="mute">Date: <b>${esc(fmtD(ex&&!st.edit?ex.date:(st.rep?st.rdate:todayISO())))}</b> ${ex&&!st.edit?"":(st.rep?"(replacement date)":"(today, set automatically)")}${planned(st.w,st.m)&&!ex&&planned(st.w,st.m)!==todayISO()?` · planned ${esc(fmtD(planned(st.w,st.m)))}`:""}</span></div>
+ ${banner}
+ ${(()=>{const pd=planned(st.w,st.m),hol=HOL[pd],note=CALNOTE[st.w];const ro=locked;
+  return `<div class="cls">
+   ${note||hol?`<div class="calnote">${note?`<span class="chip bl">Calendar</span> Week ${st.w}: ${esc(note)}`:""}${hol?` <span class="chip bad">Public holiday</span> ${esc(fmtD(pd))} is ${esc(hol)}. Plan a replacement class.`:""}</div>`:""}
+   <div class="clsrow"><span class="lbl">Class type</span><div class="seg" role="group" aria-label="Class type">${Object.entries(MODE).map(([k,l])=>`<button data-mode="${k}" aria-pressed="${st.mode===k}" ${ro?"disabled":""}>${l}</button>`).join("")}</div></div>
+   <label class="clsrow chk"><input type="checkbox" id="aRep" ${st.rep?"checked":""} ${ro?"disabled":""}> <span><b>Replacement class</b> (kelas ganti)${pd?`<span class="mute"> · planned ${esc(fmtD(pd))}</span>`:""}</span></label>
+   ${st.rep?`<div class="bar" style="margin:0">
+    <label class="fld">Date held<input type="date" id="aRd" value="${esc(st.rdate)}" ${ro?"disabled":""}></label>
+    ${st.mode==="F2F"?`<label class="fld">Venue<input id="aRv" value="${esc(st.rvenue)}" ${ro?"disabled":""} style="width:140px"></label>`:""}
+    <label class="fld">Reason<select id="aRr" ${ro?"disabled":""}>${["","Public holiday","Lecturer on official duty or course","College programme","Lecturer on leave","Other"].map(o=>`<option ${o===st.rreason?"selected":""} value="${o}">${o||"Choose a reason"}</option>`).join("")}</select></label></div>`:""}
+   ${st.mode==="TASK"?`<p class="mute" style="margin:0">Online task: mark <b>P</b> for students who submitted the task and <b>A</b> for those who did not. QR check-in is not needed.</p>`:st.mode==="OL"?`<p class="mute" style="margin:0">Online class: share your screen in Teams or Meet, show the QR check-in screen and give students the form link in the chat.</p>`:""}
+  </div>`})()}
+ <div class="bar">
+  <label class="fld">Topic<select id="aTop" ${locked?"disabled":""}>${TOPICS.map(t=>`<option value="${t.n}"${t.n===+st.topik?" selected":""}>Topic ${t.n}: ${t.name}</option>`).join("")}</select></label>
+  ${locked?"":`<button class="btn" id="aAll">Mark all present</button><button class="btn pri" id="aSave">${ex?"Save changes":"Save attendance"}</button>`}
+ </div>
+${locked||st.mode==="TASK"?"":`<div class="qrcard"><div><b>QR check-in</b><br><span class="mute">${settings.formUrl?`Students scan, sign in with their college account and type the live code. ${(qrLogs[sidOf(st.w,st.m)]?.codes||[]).length?`${qrLogs[sidOf(st.w,st.m)].codes.length} codes shown for this meeting.`:""}`:"Add your Microsoft Forms link in QR check-in settings below to start."}</span></div><div class="acts2"><button class="btn or" id="qStart" ${settings.formUrl?"":"disabled"}>Start QR check-in</button><label class="btn" for="qFile">Import Forms results (.xlsx)</label><input type="file" id="qFile" accept=".xlsx,.xls,.csv" hidden></div></div>`}
+ ${st.review.length?`<div class="msg"><b>Needs review (${st.review.length})</b><ul style="margin:6px 0 0;padding-left:20px">${st.review.map((r,i)=>`<li style="margin:4px 0">${esc(r.t||r)}${r.add?` <button class="btn sm" data-addrev="${i}">Add to student list</button>`:""}</li>`).join("")}</ul></div>`:""}
+ <div class="counts"><div><b style="color:var(--ok)">${c.H}</b><span>Present</span></div><div><b style="color:var(--warn)">${c.L}</b><span>Late</span></div><div><b style="color:var(--teal)">${c.MC}</b><span>MC</span></div><div><b style="color:#7b4bd6">${c.SL}</b><span>Supporting letter</span></div><div><b style="color:var(--bad)">${c.TH}</b><span>Absent</span></div><div><b>${roster.length-c.H-c.L-c.MC-c.SL-c.TH}</b><span>Not marked</span></div></div>
+ ${roster.length?`<table class="stack"><thead><tr><th>No.</th><th>Student name</th><th>Matric no.</th><th>Check-in</th><th>Status</th></tr></thead><tbody>${roster.map((p,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(p.name)}</b>${p.note?` <span class="chip or">${esc(p.note)}</span>`:""}</td><td>${esc(p.matrik)}${p.email?"":` <span class="chip or" title="No college email">no email</span>`}</td><td>${st.via[p.id]?`<span class="chip ${st.via[p.id].ok?"okc":"or"}">${esc(st.via[p.id].t)}</span>`:""}</td><td class="stc"><div class="st">${btn(p,"H","P")}${btn(p,"L","L")}${btn(p,"MC","MC")}${btn(p,"SL","SL")}${btn(p,"TH","A")}</div></td></tr>`).join("")}</tbody></table>
+ <p class="note">P present · L late · MC medical certificate · SL supporting letter (both excused) · A absent without reason</p>`:`<div class="msg">The DLM 4A student list is empty. Add names in the student list section below first.</div>`}</section>
+ <section class="card"><div class="ttl"><h2>Attendance summary</h2>${roster.length&&done?'<button class="btn sm" id="rCopy">Copy records (CSV)</button>':""}</div>${summary()}</section>
+ <section class="card"><div class="ttl"><h2>QR check-in settings</h2></div>
+ <div class="bar"><label class="fld" style="flex:1;min-width:240px">Microsoft Forms link<input type="url" id="sUrl" value="${esc(settings.formUrl||"")}" placeholder="https://forms.office.com/r/..."></label><label class="fld">Check-in time (minutes)<input type="number" id="sMin" min="2" max="60" value="${+settings.mins||10}" style="width:110px"></label></div><div class="bar"><label class="fld" style="flex:1;min-width:240px">Student registration form link<input type="url" id="sReg" value="${esc(settings.regUrl||"")}" placeholder="https://forms.office.com/r/..."></label><button class="btn pri" id="sSave">Save settings</button></div>
+ <p class="note">One form is reused for all 24 meetings. Each meeting has its own live codes, so older responses in the same form are ignored automatically.</p></section>
+ <section class="card"><div class="ttl"><h2>DLM 4A student list</h2><span class="mute">${roster.length} students</span></div>
+ <div class="regbox"><div><b>Recommended: students register themselves</b><br><span class="mute">Students scan the registration QR and type only their matric number. Name and college email come from their Microsoft account, so they always match QR check-in.</span></div>
+ <div class="acts2"><button class="btn or" id="rQr" ${settings.regUrl?"":"disabled"}>Show registration QR</button><label class="btn pri" for="rFile">Import student list (.xlsx / .csv)</label><input type="file" id="rFile" accept=".xlsx,.xls,.csv" hidden></div></div>
+ ${roster.length?(()=>{const un=roster.filter(p=>!p.email);return `<div class="regstat"><div><b>${roster.length-un.length} of ${roster.length}</b> students registered for QR check-in</div><span class="meter" style="max-width:220px"><i style="width:${Math.round((roster.length-un.length)/roster.length*100)}%;background:var(--ok)"></i></span>${un.length?`<button class="btn sm" id="rUn">Copy list of ${un.length} not registered</button>`:'<span class="chip okc">All registered</span>'}</div>`})():""}
+ ${imp?impHtml():""}
+ ${roster.length?`<details><summary>View student list (${roster.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Matric no.</th><th>College email</th></tr></thead><tbody>${roster.map(p=>`<tr><td>${esc(p.name)}${p.note?` <span class="chip or">${esc(p.note)}</span>`:""}</td><td>${esc(p.matrik)}</td><td>${p.email?esc(p.email):`<span class="chip or">missing</span>`}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+ <details><summary>Add students by typing (backup)</summary>
+ <p class="mute" style="margin-top:0">One student per line: Name, Matric no., College email</p>
+ <textarea id="rIn" placeholder="Nur Aisyah binti Ahmad, MB24010001, nuraisyah@bpenawar.kpm.edu.my"></textarea>
+ <div class="bar"><button class="btn pri" id="rAdd">Add to list</button></div></details>
+ ${roster.length?`<details><summary>Remove a student from the list</summary><div class="delw" style="margin-top:8px">${roster.map(p=>`<button data-del="${esc(p.id)}" style="padding:0 12px">${esc(p.name)} ✕</button>`).join("")}</div></details>`:""}</section>`};
+function pick(w,m){if(st.dirty&&!st.confirmLeave){st.confirmLeave=[w,m];toast("Unsaved changes. Tap the meeting again to leave without saving.");return}
+ if(st.confirmLeave&&(st.confirmLeave[0]!==w||st.confirmLeave[1]!==m)&&st.dirty){st.confirmLeave=[w,m];toast("Unsaved changes. Tap the meeting again to leave without saving.");return}
+ st.w=w;st.m=m;st.rec={};st.via={};st.review=[];st.dirty=false;st.modeFor=null;st.edit=false;st.confirmLeave=null;st.justSaved=null;render()}
+function bindAtt(){
+ const rq=$("rQr");if(rq)rq.onclick=()=>showReg();
+ const ru=$("rUn");if(ru)ru.onclick=async()=>{const un=roster.filter(p=>!p.email);const txt="LAW2523 DLM 4A: students who have not registered for QR attendance yet. Please register here using your college Microsoft account:\n"+(settings.regUrl||"")+"\n\n"+un.map((p,i)=>`${i+1}. ${p.name} (${p.matrik})`).join("\n");try{await navigator.clipboard.writeText(txt);toast("List copied. Paste it into the class WhatsApp group.")}catch(e){toast("The browser blocked copying.")}};
+ const rf=$("rFile");if(rf)rf.onchange=()=>{if(rf.files[0])importRoster(rf.files[0])};
+ const ip=$("impPick");if(ip)ip.onclick=()=>{const b=imp.blocks[+$("impCls").value];buildImport(b.rows.map(r=>({...r})),b.rows.length,imp.file+" · "+b.label,false)};
+ const ic=$("impOk");if(ic)ic.onclick=commitImport;const ix=$("impNo");if(ix)ix.onclick=()=>{imp=null;render()};
+ document.querySelectorAll("[data-addrev]").forEach(b=>b.onclick=async()=>{const r=st.review[+b.dataset.addrev];if(!r||!r.add)return;const np={id:Math.random().toString(36).slice(2,9),name:r.add.name,matrik:"",email:r.add.email};await saveRoster([...roster,np].sort(ord));st.rec[np.id]="H";st.via[np.id]={t:"QR",ok:true};st.review=st.review.filter(x=>x!==r);st.dirty=true;toast(np.name+" added and marked present. Add the matric number later by importing the registration list.");render()});
+ const ss=$("sSave");if(ss)ss.onclick=async()=>{const u=$("sUrl").value.trim();if(u&&!/^https:\/\//.test(u))return toast("The link must start with https://");const rg=$("sReg").value.trim();if(rg&&!/^https:\/\//.test(rg))return toast("The link must start with https://");await saveSettings({regUrl:rg,formUrl:u,mins:Math.min(60,Math.max(2,+$("sMin").value||10))});toast("Settings saved.");render()};
+ const qs=$("qStart");if(qs)qs.onclick=()=>startQr();
+ const qf=$("qFile");if(qf)qf.onchange=()=>{if(qf.files[0])importForms(qf.files[0])};
+ document.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>pick(+b.dataset.wk,+b.dataset.mm));
+ const e1=$("aEdit");if(e1)e1.onclick=()=>{st.edit=true;st.justSaved=null;render()};
+ const e2=$("aCancelEdit");if(e2)e2.onclick=()=>{st.edit=false;st.dirty=false;render()};
+ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;st.dirty=true;render()});
+ const ar=$("aRep");if(ar)ar.onchange=()=>{st.rep=ar.checked;st.dirty=true;render()};
+ const rd=$("aRd");if(rd)rd.onchange=()=>{st.rdate=rd.value;st.dirty=true;render()};
+ const rv=$("aRv");if(rv)rv.oninput=()=>{st.rvenue=rv.value;st.dirty=true};
+ const rr=$("aRr");if(rr)rr.onchange=()=>{st.rreason=rr.value;st.dirty=true};
+ const t=$("aTop");if(t)t.onchange=()=>{st.topik=t.value;st.dirty=true};
+ const a=$("aAll");if(a)a.onclick=()=>{roster.forEach(p=>{if(!st.rec[p.id])st.rec[p.id]="H"});st.dirty=true;render()};
+ const sv=$("aSave");if(sv)sv.onclick=async()=>{if(!roster.length)return toast("There are no students in the list.");
+  const un=roster.filter(p=>!st.rec[p.id]).length;if(un&&!st.confirmSave){st.confirmSave=true;toast(un+" student(s) not marked. Tap Save again to save anyway.");return}
+  if(st.rep&&!st.rreason){toast("Choose the reason for the replacement class.");return}
+  st.confirmSave=false;const ex=findS(st.w,st.m);const id=sidOf(st.w,st.m);
+  const venue=st.mode==="OL"?"ONLINE":st.mode==="TASK"?"ONLINE TASK":(st.rep?(st.rvenue||S(st.m===1?"v1":"v2")):S(st.m===1?"v1":"v2"));
+  const date=st.rep?(st.rdate||todayISO()):(ex&&ex.date?ex.date:todayISO());
+  await saveSession({id,week:st.w,meeting:st.m,date,mode:st.mode,venue,planned:planned(st.w,st.m)||"",...(st.rep?{rep:{reason:st.rreason,venue}}:{}),topik:+st.topik,rec:{...st.rec},via:{...st.via},at:new Date().toISOString(),...(ex?{edited:todayISO()}:{})});
+  st.dirty=false;st.edit=false;st.justSaved=id;toast(`Attendance for Week ${st.w} · Meeting ${st.m} ${ex?"updated":"recorded"}.`);render()};
+ document.querySelectorAll(".st [data-s]").forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(st.rec[p]===b.dataset.s)delete st.rec[p];else st.rec[p]=b.dataset.s;st.dirty=true;st.confirmSave=false;render()});
+ $("rAdd").onclick=async()=>{const lines=$("rIn").value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return;const add=lines.map(l=>{const [name,matrik,email]=l.split(/[,\t]/).map(x=>(x||"").trim());return{id:Math.random().toString(36).slice(2,9),name,matrik:matrik||"",email:(email||"").toLowerCase()}}).filter(p=>p.name);const byM=new Map(roster.map(r=>[(r.matrik||r.name).toLowerCase(),r]));const merged=[...roster];add.forEach(a=>{const ex=byM.get((a.matrik||a.name).toLowerCase());if(ex){ex.email=a.email||ex.email;ex.name=a.name}else merged.push(a)});await saveRoster(merged.sort(ord));toast(add.length+" student(s) added.");render()};
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{await saveRoster(roster.filter(p=>p.id!==b.dataset.del));render()});
+ const cp=$("rCopy");if(cp)cp.onclick=async()=>{const ss=[];for(let w=1;w<=12;w++)for(let m=1;m<=2;m++)ss.push([w,m,findS(w,m)]);const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const L={H:"P",L:"L",MC:"MC",SL:"SL",TH:"A"};
+  const rows=[["Name","Matric no.",...ss.map(([w,m,s])=>`W${w} M${m}${s?" ("+fmtD(s.date)+")":""}`),"Percentage"].map(q).join(",")];
+  const done=wkSessions();roster.forEach(p=>{const ok=done.filter(s=>["H","L"].includes(s.rec?.[p.id])).length;rows.push([p.name,p.matrik,...ss.map(([w,m,s])=>s?(L[s.rec?.[p.id]]||""):""),done.length?Math.round(ok/done.length*100)+"%":""].map(q).join(","))});
+  try{await navigator.clipboard.writeText(rows.join("\n"));toast("Records copied. Paste them into Excel or Google Sheets.")}catch(e){toast("The browser blocked copying.")}};
+}
+function summary(){
+ const ss=wkSessions();if(!ss.length||!roster.length)return`<p class="mute">The summary will appear after the first meeting is recorded.</p>`;
+ const flagged=roster.map(p=>[p,stat(p)]).filter(([p,x])=>x.uS!=="ok"||x.eS!=="ok");
+ return`<p class="mute" style="margin-top:0">${ss.length} of 24 meetings recorded. ${flagged.length?`<b style="color:var(--bad)">${flagged.length} student(s) need attention.</b>`:"No student is near the absence limits."}</p><button class="btn pri" data-go="report">Open full attendance report</button>`;
+}
+
+/* ---------- QR check-in (Microsoft Forms) ---------- */
+const libs={};
+function lib(src,glob){return libs[src]||(libs[src]=new Promise((ok,no)=>{if(window[glob])return ok(window[glob]);const s=document.createElement("script");s.src=src;s.onload=()=>window[glob]?ok(window[glob]):no();s.onerror=no;document.head.appendChild(s)}))}
+const QRLIB="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js",XLIB="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
+let qrRun=null;
+async function startQr(){
+ const id=sidOf(st.w,st.m),w=st.w,m=st.m;let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker. Check the internet connection.")}
+ const qr=Q(0,"M");qr.addData(settings.formUrl);qr.make();
+ const o=$("qrov");o.classList.remove("reg");o.hidden=false;$("qrWk").textContent=`Week ${w} · Meeting ${m}`;$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
+ const log={codes:[...((qrLogs[id]||{}).codes||[])]};let end=Date.now()+(+settings.mins||10)*60000,last="",tick=0;
+ const newCode=()=>{let c;do{c=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000)}while(c===last);last=c;$("qrCode").textContent=c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m});tick=Date.now()};
+ const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen and import the Forms results.";clearInterval(qrRun);qrRun=null;return}
+  if(now-tick>=30000)newCode();$("qrBar").style.width=Math.max(0,100-(now-tick)/300)+"%";const s=Math.ceil((end-now)/1000);$("qrLeft").textContent=`Check-in closes in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+ $("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type the code shown here. The code changes every 30 seconds.";
+ $("qrExt").onclick=()=>{end=Math.max(end,Date.now())+120000;if(!qrRun){newCode();qrRun=setInterval(loop,250)}toast("Check-in extended by 2 minutes.")};
+ $("qrClose").onclick=closeQr;
+ clearInterval(qrRun);newCode();qrRun=setInterval(loop,250);loop();
+}
+function closeQr(){clearInterval(qrRun);qrRun=null;$("qrov").hidden=true;render()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("qrov").hidden)closeQr()});
+const parseT=v=>{if(v instanceof Date)return v.getTime();if(typeof v==="number")return Math.round((v-25569)*864e5)+new Date().getTimezoneOffset()*6e4;const m=String(v).match(/(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return NaN;let [_,a,b,c,h,mi,se,ap]=m;a=+a;b=+b;c=+c;h=+h;let y,mo,d;if(a>31){y=a;mo=b;d=c}else{y=c<100?2000+c:c;if(a>12){d=a;mo=b}else{mo=a;d=b}}if(ap){ap=ap.toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0}return new Date(y,mo-1,d,h,+mi,+(se||0)).getTime()};
+const inWin=(t,x)=>{for(let k=-14;k<=14;k++){const tt=t+k*36e5;if(tt>=x.t-60000&&tt<=x.t+180000)return true}return false};
+async function importForms(file){
+ const id=sidOf(st.w,st.m),codes=(qrLogs[id]||{}).codes||[];
+ if(!codes.length)return toast("No QR codes were shown for this meeting yet. Start QR check-in first.");
+ let X;try{X=await lib(XLIB,"XLSX")}catch(e){return toast("Could not load the Excel reader. Check the internet connection.")}
+ let rows;try{const wb=X.read(await file.arrayBuffer(),{type:"array",cellDates:true});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""})}catch(e){return toast("This file could not be read. Download the results as .xlsx and try again.")}
+ if(!rows.length)return toast("The file has no responses.");
+ const keys=Object.keys(rows[0]),K=re=>keys.find(k=>re.test(k));
+ const kE=K(/e-?mail/i),kT=K(/completion time/i)||K(/start time/i)||K(/time/i),kC=K(/code|kod/i),kN=K(/^name$/i)||K(/name|nama/i);
+ if(!kE||!kC)return toast("Columns for Email and Session code were not found in this file.");
+ const byE=new Map(roster.filter(p=>p.email).map(p=>[p.email.toLowerCase(),p]));
+ let hit=0,other=0;const rev=[],seen=new Set();
+ for(const r of rows){const code=String(r[kC]).replace(/\D/g,""),em=String(r[kE]).trim().toLowerCase(),nm=String(r[kN]||em);
+  const xs=codes.filter(x=>x.c===code);if(!xs.length){other++;continue}
+  const t=kT?parseT(r[kT]):NaN,timeOk=isNaN(t)?null:xs.some(x=>inWin(t,x));
+  const p=byE.get(em);
+  if(!p){rev.push(em?{t:`${nm} (${em}) checked in but is not in the student list.`,add:{name:nm,email:em},row:true}:{t:`${nm} checked in without an email.`});continue}
+  if(seen.has(p.id))continue;
+  if(timeOk===false){rev.push(`${p.name}: code ${code} was entered at ${hm(t)}, outside the time it was shown. Check before marking present.`);continue}
+  seen.add(p.id);if(!["MC","SL","L"].includes(st.rec[p.id]))st.rec[p.id]="H";st.via[p.id]={t:"QR "+(isNaN(t)?"":hm(t)),ok:true};hit++}
+ let abs=0;roster.forEach(p=>{if(!st.rec[p.id]){st.rec[p.id]="TH";abs++}});
+ const noEmail=roster.filter(p=>!p.email).length;if(noEmail)rev.push(`${noEmail} student(s) in the list have no college email, so they cannot be matched by QR.`);
+ st.review=rev;st.dirty=true;render();
+ toast(`${hit} checked in by QR, ${abs} marked absent${rev.length?`, ${rev.length} to review`:""}. Check, then tap Save.`);
+}
+
+/* ---------- student list import & registration QR ---------- */
+let imp=null;
+const normM=v=>String(v||"").toUpperCase().replace(/\s+/g,"");
+const normK=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const ord=(a,b)=>((a.no??1e9)-(b.no??1e9))||a.name.localeCompare(b.name);
+async function importRoster(file){
+ let X;try{X=await lib(XLIB,"XLSX")}catch(e){return toast("Could not load the Excel reader. Check the internet connection.")}
+ let raw,ws;try{const wb=X.read(await file.arrayBuffer(),{type:"array",cellDates:true});ws=wb.Sheets[wb.SheetNames[0]];raw=X.utils.sheet_to_json(ws,{header:1,defval:""})}catch(e){return toast("This file could not be read. Save it as .xlsx or .csv and try again.")}
+ // official class list: several "Kursus : / Semester :" blocks
+ const blocks=[];for(let i=0;i<raw.length;i++){const r=raw[i];if(/^kursus/i.test(String(r[0]).trim())){const sem=raw[i+1]||[];const b={label:`${String(r[1]).trim()} ${String(sem[1]).trim()}`.trim(),title:String(r[2]||"").trim(),rows:[]};let j=i+2;while(j<raw.length&&!/bil/i.test(String(raw[j][0])))j++;const hdr=raw[j]||[];const cM=hdr.findIndex(c=>/pelajar|matri|student/i.test(String(c))),cN=hdr.findIndex(c=>/nama|name/i.test(String(c))),cB=hdr.findIndex(c=>/bil|no\.?$/i.test(String(c)));
+  for(j=j+1;j<raw.length;j++){const x=raw[j];if(/^kursus/i.test(String(x[0]).trim()))break;if(!String(x[cN]||"").trim())continue;b.rows.push({no:+x[cB]||b.rows.length+1,matrik:String(x[cM]||"").trim(),name:String(x[cN]).trim().replace(/\s+/g," "),email:""})}
+  if(b.rows.length)blocks.push(b);i=j-1}}
+ if(blocks.length){const want=normK(settings.cls||"DLM 4A");const def=Math.max(0,blocks.findIndex(b=>normK(b.label)===want));imp={pick:true,blocks,sel:def,file:file.name};render();const box=$("impBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});return}
+ let hr=raw.findIndex((r,i)=>i<30&&r.some(c=>/nama|name/i.test(String(c)))&&r.some(c=>/e-?mail|emel|matri|pelajar|student ?id|no\.? ?id/i.test(String(c))));if(hr<0)hr=0;
+ const rows=X.utils.sheet_to_json(ws,{range:hr,defval:""}).filter(r=>Object.values(r).some(v=>String(v).trim()));
+ if(!rows.length)return toast("The file has no rows.");
+ const keys=Object.keys(rows[0]),K=re=>keys.find(k=>re.test(k.trim()));
+ const kE=K(/e-?mail|emel/i),kN=K(/^(full )?name$|^nama/i)||K(/name|nama/i),kM=K(/matri|no[\s._-]*pelajar|student[\s_]*id|id[\s_]*pelajar|no[\s._-]*id/i),kB=K(/^bil|^no\.?$/i),kC=K(/catatan|note|remark/i),kL=K(/^kelas|^class/i);
+ if(!kN||(!kE&&!kM))return toast("Columns for Name and Email or Matric no. were not found.");
+ const latest=new Map();rows.forEach((r,i)=>{const em=String(kE?r[kE]:"").trim().toLowerCase(),m=String(kM?r[kM]:"").trim().toUpperCase(),n=String(r[kN]).trim().replace(/\s+/g," ");if(!n)return;const cat=String(kC?r[kC]:"").trim(),kel=String(kL?r[kL]:"").trim();latest.set(em||("m:"+normK(m)),{name:n,email:em,matrik:m,no:kB&&!kE?(+r[kB]||i+1):undefined,note:cat?(/^ulang/i.test(cat)?`Repeat${kel?" ("+kel+")":""}`:cat):undefined})});
+ buildImport([...latest.values()],rows.length,file.name,!!kE);
+}
+function buildImport(list,total,fname,hasEmail){
+ const dups=total-list.length,mc={},lens={};
+ list.forEach(x=>{const k=normK(x.matrik);if(k){mc[k]=(mc[k]||0)+1;lens[k.length]=(lens[k.length]||0)+1}});
+ const common=+Object.entries(lens).sort((a,b)=>b[1]-a[1])[0]?.[0]||0;
+ list.forEach(x=>{x.flags=[];const k=normK(x.matrik);if(!k)x.flags.push("no matric no.");else{if(mc[k]>1)x.flags.push("same matric no. as another student");if(!/\d/.test(k)||(common&&k.length!==common))x.flags.push("unusual matric format");}
+  if(hasEmail){if(!x.email)x.flags.push("no email");else if(!/@bpenawar\.kpm\.edu\.my$/.test(x.email))x.flags.push("not a college email");}
+  const ex=roster.find(p=>(x.email&&p.email===x.email)||(k&&normK(p.matrik)===k));
+  if(!ex&&x.email&&roster.some(p=>p.matrik&&!p.email))x.flags.push("matric no. not found in the class list, check for a typo");
+  x.ex=ex?ex.id:null;x.status=!ex?"new":((!x.email||ex.email===x.email)&&(!x.name||ex.name===x.name||ex.email)&&(!k||normK(ex.matrik)===k)&&(x.no===undefined||ex.no===x.no)&&(!x.note||ex.note===x.note))?"same":"update"});
+ imp={list,dups,file:fname};render();
+ const box=$("impBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function impHtml(){if(imp.pick)return `<div class="impbox" id="impBox"><h3 style="font-size:18px;margin-bottom:8px">Official class list: ${esc(imp.file)}</h3><p class="mute" style="margin-top:0">This file has ${imp.blocks.length} classes. Choose the class to import.</p><div class="bar"><label class="fld" style="min-width:260px">Class<select id="impCls">${imp.blocks.map((b,i)=>`<option value="${i}" ${i===imp.sel?"selected":""}>${esc(b.label)} (${b.rows.length} students)</option>`).join("")}</select></label><button class="btn pri" id="impPick">Preview this class</button><button class="btn" id="impNo">Cancel</button></div></div>`;
+ const L=imp.list,c={new:0,update:0,same:0};L.forEach(x=>c[x.status]++);const fl=L.filter(x=>x.flags.length).length;
+ const lab={new:'<span class="chip okc">New</span>',update:'<span class="chip bl">Update</span>',same:'<span class="chip">No change</span>'};
+ return `<div class="impbox" id="impBox"><div class="ttl" style="margin-bottom:8px"><h3 style="font-size:18px">Preview: ${esc(imp.file)}</h3><span class="mute">${c.new} new · ${c.update} updated · ${c.same} unchanged${imp.dups?` · ${imp.dups} repeat submissions merged`:""}${fl?` · <b style="color:var(--warn)">${fl} to check</b>`:""}</span></div>
+ <div class="scroll" style="max-height:360px;overflow:auto"><table class="stack"><thead><tr><th></th><th>Name</th><th>Matric no.</th><th>College email</th><th>Check</th></tr></thead><tbody>${L.map(x=>`<tr><td>${lab[x.status]}</td><td>${esc(x.name)}${x.note?` <span class="chip or">${esc(x.note)}</span>`:""}</td><td>${esc(x.matrik)}</td><td>${esc(x.email)}</td><td>${x.flags.map(f=>`<span class="chip or">${esc(f)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>
+ <div class="bar" style="margin-top:12px"><button class="btn pri" id="impOk">Confirm and add ${c.new+c.update} student(s)</button><button class="btn" id="impNo">Cancel</button></div>
+ <p class="note">When a student registered more than once, only the latest submission is used. Students already in the list are matched by email or matric no., so nobody is added twice.</p></div>`}
+async function commitImport(){if(!imp)return;const next=roster.map(p=>({...p}));let n=0,u=0;
+ imp.list.forEach(x=>{if(x.status==="same")return;if(x.ex){const p=next.find(q=>q.id===x.ex);if(p){if(!p.name||!x.email||p.email)p.name=x.name||p.name;if(!x.email&&x.matrik)p.matrik=x.matrik;else p.matrik=p.matrik||x.matrik;p.email=x.email||p.email;if(x.no!==undefined)p.no=x.no;if(x.note)p.note=x.note;u++}}else{next.push({id:Math.random().toString(36).slice(2,9),name:x.name,matrik:x.matrik,email:x.email,...(x.no!==undefined?{no:x.no}:{}),...(x.note?{note:x.note}:{})});n++}});
+ imp=null;await saveRoster(next.sort(ord));toast(`${n} added, ${u} updated.`);render()}
+async function showReg(){let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker.")}
+ const qr=Q(0,"M");qr.addData(settings.regUrl);qr.make();const o=$("qrov");o.hidden=false;o.classList.add("reg");
+ $("qrWk").textContent="Student registration";$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
+ $("qrCode").textContent="Register";$("qrLeft").textContent=settings.regUrl.replace(/^https:\/\//,"");$("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type your matric number. Do this once only.";
+ $("qrClose").onclick=()=>{o.classList.remove("reg");closeQr()}}
+
+/* ---------- semester setup, rules & report ---------- */
+const DEF={session:"Session 3/2026-2027",course:"BUSINESS LAW",cls:"DLM 4A",lecturer:"ADAM-MUHAMMAD IHSAN BIN MOHD SHANI",w1:"2026-12-07",bl:[3,9,12],time:"11:30 - 13:30",d1:3,d2:4,v1:"BK13",v2:"BK13",brk:6,hours:2};
+const S=k=>settings[k]??DEF[k];
+const CALNOTE={3:"Blended learning week (21-25 Dec)",8:"Revision days 1-2 Feb (check the calendar)",9:"Blended learning week (8-12 Feb)",12:"Blended learning week (1-5 Mar)"};
+const HOL={"2026-12-25":"Christmas Day","2027-01-01":"New Year's Day","2027-01-22":"Thaipusam","2027-02-06":"Chinese New Year","2027-03-10":"Aidilfitri","2027-03-23":"Hari Keputeraan Sultan Johor"};
+const isBL=w=>(S("bl")||[]).map(Number).includes(w);
+const MODE={F2F:"Face-to-face",OL:"Online class",TASK:"Online task"};
+const venueOf=(w,m)=>{const s=findS(w,m);if(s?.venue)return s.venue;return S(m===1?"v1":"v2")};
+const H=()=>+S("hours")||2,TOT=()=>24*H(),LIM=()=>TOT()*0.1;
+const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function planned(w,m){const b=S("w1");if(!/^\d{4}-\d\d-\d\d$/.test(b))return"";const [y,mo,d]=b.split("-").map(Number);const brk=+S("brk")||0;const day=+(m===1?S("d1"):S("d2"));const off=(w-1+(brk&&w>brk?1:0))*7+((day+6)%7);const t=new Date(y,mo-1,d+off);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}
+const mDate=(w,m)=>{const s=findS(w,m);return s?.date||planned(w,m)};
+function stat(p){const c={H:0,L:0,MC:0,SL:0,TH:0};let rec=0;wkSessions().forEach(s=>{const v=s.rec?.[p.id];if(v&&c[v]!==undefined){c[v]++;rec++}});const h=H(),lim=LIM();
+ const uH=c.TH*h,eH=(c.MC+c.SL)*h,lvl=x=>x>lim?"over":(x+h>lim?"warn":"ok");
+ return{...c,rec,att:(c.H+c.L)*h,uH,eH,uS:lvl(uH),eS:lvl(eH),pct:rec?Math.round((c.H+c.L)/rec*100):null}}
+const SL_={ok:'<span class="chip okc">OK</span>',warn:'<span class="chip or">Warning</span>',over:'<span class="chip bad">Exceeded</span>'};
+const worst=x=>x.uS==="over"||x.eS==="over"?"over":(x.uS==="warn"||x.eS==="warn"?"warn":"ok");
+const MK={H:"/",L:"L",MC:"MC",SL:"SL",TH:"X"};
+let repStu=null;
+V.report=()=>{startData();const ss=wkSessions(),h=H(),lim=LIM();
+ const st_=roster.map(p=>[p,stat(p)]),over=st_.filter(([,x])=>worst(x)==="over"),warn=st_.filter(([,x])=>worst(x)==="warn");
+ const avg=st_.filter(([,x])=>x.pct!==null);const avgP=avg.length?Math.round(avg.reduce((a,[,x])=>a+x.pct,0)/avg.length):null;
+ const metas=[];for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const s=findS(w,m);let pc=null;if(s&&roster.length){let a=0,n=0;roster.forEach(p=>{const v=s.rec?.[p.id];if(v){n++;if(v==="H"||v==="L")a++}});pc=n?Math.round(a/n*100):null}metas.push({w,m,s,pc,date:mDate(w,m)})}
+ const cell=(p,mt)=>{const v=mt.s?.rec?.[p.id];return v?`<td class="g g${v}" title="W${mt.w} M${mt.m}">${MK[v]}</td>`:`<td class="g">${mt.s?"-":""}</td>`};
+ return `<section class="card"><div class="ttl"><h2>Attendance report</h2><span class="acts2"><button class="btn pri" id="xDl">Download official Excel</button></span></div>
+ <p class="mute" style="margin-top:0">${esc(S("course"))} · ${esc(S("cls"))} · ${esc(S("session"))} · ${h} hours per class, ${TOT()} hours in total</p>
+ <div class="facts f4"><div><b>${ss.length}/24</b><span>Meetings recorded</span></div><div><b>${avgP===null?"-":avgP+"%"}</b><span>Class attendance</span></div><div><b style="color:var(--bad)">${over.length}</b><span>Exceeded a limit</span></div><div><b style="color:var(--warn)">${warn.length}</b><span>One absence from a limit</span></div></div>
+ <div class="rule"><b>Rule (Clause 4.3.4, Diploma Programme KPM Academic Regulations, 12th Edition 2021):</b> absence without reason may not exceed 10% of total class hours (${lim.toFixed(1)} of ${TOT()} hours, so at most ${Math.floor(lim/h)} classes). Absence with an MC or supporting letter has a separate 10% limit (${Math.floor(lim/h)} classes). Late counts as present. Beyond these limits the student must repeat the course and an F grade is recorded (Clause 4.3.4.3), and may be barred (Clause 4.4).</div>
+ ${S("w1")?"":`<div class="msg">Set the Week 1 date in Semester setup below so the report shows the planned date of every class.</div>`}
+ </section>
+ ${over.length+warn.length?`<section class="card"><div class="ttl"><h2>Students needing attention</h2><span class="mute">${over.length} exceeded · ${warn.length} warning</span></div>
+ <table class="stack"><thead><tr><th>Student</th><th>Absent without reason</th><th>MC / letter</th><th>Status</th></tr></thead><tbody>${[...over,...warn].map(([p,x])=>`<tr><td><button class="lnk" data-stu="${esc(p.id)}">${esc(p.name)}</button><br><span class="mute">${esc(p.matrik)}</span></td><td>${x.TH} class(es), ${x.uH} h ${SL_[x.uS]}</td><td>${x.MC+x.SL} class(es), ${x.eH} h ${SL_[x.eS]}</td><td>${worst(x)==="over"?'<b style="color:var(--bad)">Limit exceeded (Clause 4.3.4.3), action needed</b>':"Next absence exceeds the limit"}</td></tr>`).join("")}</tbody></table></section>`:""}
+ <section class="card"><div class="ttl"><h2>Class attendance by meeting</h2></div>
+ <div class="bars">${metas.map(mt=>`<div class="bcol" title="Week ${mt.w} meeting ${mt.m}${mt.pc!==null?": "+mt.pc+"%":""}"><span class="bv">${mt.pc===null?"":mt.pc}</span><div class="bt"><i style="height:${mt.pc??0}%;background:${mt.pc===null?"transparent":mt.pc<80?"var(--bad)":"var(--ok)"}"></i></div><span class="bl">${mt.m===1?"W"+mt.w:""}</span></div>`).join("")}</div>
+ <p class="note">Each bar is one class (two per week). Red bars are classes below 80% attendance.</p></section>
+ <section class="card"><div class="ttl"><h2>Semester grid</h2><span class="mute">/ present · L late · MC · SL letter · X absent</span></div>
+ ${roster.length?`<div class="gridwrap"><table class="grid"><thead><tr><th class="sn">Student</th>${metas.map(mt=>`<th class="gh ${mt.m===1?"wk1":""}">${mt.m===1?`W${mt.w}`:""}<br><small>${mt.date?esc(fmtD(mt.date).replace(/ \d{4}$/,"")):"M"+mt.m}${mt.s?.rep?" R":mt.s?.mode==="OL"?" OL":mt.s?.mode==="TASK"?" T":""}</small></th>`).join("")}<th>%</th><th>Status</th></tr></thead><tbody>${st_.map(([p,x])=>`<tr><th class="sn"><button class="lnk" data-stu="${esc(p.id)}">${esc(p.name)}</button></th>${metas.map(mt=>cell(p,mt)).join("")}<td class="n"><b>${x.pct===null?"-":x.pct+"%"}</b></td><td>${SL_[worst(x)]}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">No students yet.</p>`}
+ </section>
+ <section class="card"><div class="ttl"><h2>Semester setup</h2><span class="mute">Used for planned dates and the official sheet</span></div>
+ <div class="setg">
+  <label class="fld">Session<input id="eSes" value="${esc(S("session"))}"></label>
+  <label class="fld">Course<input id="eCou" value="${esc(S("course"))}"></label>
+  <label class="fld">Class<input id="eCls" value="${esc(S("cls"))}"></label>
+  <label class="fld" style="grid-column:span 2">Lecturer (as printed)<input id="eLec" value="${esc(S("lecturer"))}"></label>
+  <label class="fld">Week 1 starts (Monday)<input type="date" id="eW1" value="${esc(S("w1"))}"></label>
+  <label class="fld">Meeting 1 day<select id="eD1">${[1,2,3,4,5].map(d=>`<option value="${d}" ${+S("d1")===d?"selected":""}>${DAYN[d]}</option>`).join("")}</select></label>
+  <label class="fld">Meeting 1 venue<input id="eV1" value="${esc(S("v1"))}"></label>
+  <label class="fld">Meeting 2 day<select id="eD2">${[1,2,3,4,5].map(d=>`<option value="${d}" ${+S("d2")===d?"selected":""}>${DAYN[d]}</option>`).join("")}</select></label>
+  <label class="fld">Meeting 2 venue<input id="eV2" value="${esc(S("v2"))}"></label>
+  <label class="fld">Mid-semester break after week<select id="eBrk">${[0,4,5,6,7,8].map(w=>`<option value="${w}" ${+S("brk")===w?"selected":""}>${w?"Week "+w:"No break"}</option>`).join("")}</select></label>
+  <label class="fld">Class time<input id="eTm" value="${esc(S("time"))}"></label>
+  <label class="fld">Hours per class<input type="number" id="eHrs" min="1" max="4" value="${h}"></label>
+  <div class="fld" style="grid-column:1/-1">Blended learning weeks<div class="wkchk">${Array.from({length:12},(_,i)=>`<label><input type="checkbox" class="eBl" value="${i+1}" ${isBL(i+1)?"checked":""}> W${i+1}</label>`).join("")}</div></div>
+ </div><div class="bar"><button class="btn pri" id="eSave">Save setup</button></div>
+ <p class="note">Defaults follow the KPM Bandar Penawar calendar for Session 3 2026/2027: Week 1 starts 7 Dec 2026, mid-semester break 18-22 Jan, blended learning in Weeks 3, 9 and 12. A replacement class uses the date it was held.</p></section>
+ ${repStu?stuHtml():""}`};
+function stuHtml(){const p=roster.find(x=>x.id===repStu);if(!p)return"";const x=stat(p);const rows=[];for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const s=findS(w,m);const v=s?.rec?.[p.id];rows.push(`<tr><td>Week ${w} · M${m}</td><td>${esc(fmtD(mDate(w,m)))}</td><td>${s?(v?`<span class="g g${v} pill2">${{H:"Present",L:"Late",MC:"MC",SL:"Supporting letter",TH:"Absent"}[v]}</span>`:"Not marked"):'<span class="mute">Not held yet</span>'}</td><td>${esc(s?.via?.[p.id]?.t||"")}</td></tr>`)}
+ return `<div class="modal" id="stuM" role="dialog" aria-modal="true"><div class="mbox"><div class="ttl"><h2 style="font-size:22px">${esc(p.name)}</h2><button class="btn sm" id="stuX">Close</button></div><p class="mute" style="margin-top:0">${esc(p.matrik)} · ${esc(p.email||"no college email")}</p>
+ <div class="facts f4"><div><b>${x.pct===null?"-":x.pct+"%"}</b><span>Attendance</span></div><div><b>${x.att} h</b><span>Hours attended</span></div><div><b>${x.uH} h</b><span>Without reason ${SL_[x.uS]}</span></div><div><b>${x.eH} h</b><span>MC / letter ${SL_[x.eS]}</span></div></div>
+ <div class="scroll" style="max-height:50vh;overflow:auto;margin-top:12px"><table><thead><tr><th>Class</th><th>Date</th><th>Status</th><th>Check-in</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-stu]");if(b){repStu=b.dataset.stu;render()}if(e.target.id==="stuX"||e.target.id==="stuM"){repStu=null;render()}});
+function bindReport(){
+ const sv=$("eSave");if(sv)sv.onclick=async()=>{await saveSettings({session:$("eSes").value.trim(),course:$("eCou").value.trim(),cls:$("eCls").value.trim(),lecturer:$("eLec").value.trim(),w1:$("eW1").value,d1:+$("eD1").value,d2:+$("eD2").value,v1:$("eV1").value.trim(),v2:$("eV2").value.trim(),brk:+$("eBrk").value,time:$("eTm").value.trim(),hours:Math.min(4,Math.max(1,+$("eHrs").value||2)),bl:[...document.querySelectorAll(".eBl:checked")].map(x=>+x.value)});toast("Semester setup saved.");render()};
+ const dl=$("xDl");if(dl)dl.onclick=()=>downloadXlsx();
+}
+const EJ=["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js","https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"];
+async function loadEJ(){for(const u of EJ){try{return await lib(u,"ExcelJS")}catch(e){}}throw 0}
+async function downloadXlsx(){
+ if(!roster.length)return toast("There are no students in the list.");
+ let dls=null;try{dls=await window.claude?.use?.("downloads")}catch(e){}if(!dls)return toast("Downloads are not available in this view. Open the app in claude.ai on a computer.");
+ let EJs;try{EJs=await loadEJ()}catch(e){return toast("Could not load the Excel maker. Check the internet connection.")}
+ toast("Preparing the Excel file...");
+ const wb=new EJs.Workbook();wb.creator="LAW2523 app";
+ const thin={style:"thin"},med={style:"medium"},F=(sz,b)=>({name:"Calibri",size:sz,bold:!!b});
+ const toD=s=>{if(!s)return null;const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
+ const sheet=(name,w0)=>{const ws=wb.addWorksheet(name,{pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.2,right:0.2,top:0.3,bottom:0.3,header:0.1,footer:0.1}}});
+  ws.columns=[{width:3.82},{width:8.54},{width:75.27},{width:13.36},...Array(12).fill({width:13})];
+  const last=8+roster.length;
+  ws.mergeCells("B1:C1");ws.mergeCells("B2:C2");ws.mergeCells("B4:C4");
+  ws.getCell("B1").value=`Attendance Sheet ${S("session")}`;ws.getCell("B2").value=`Course: ${S("course")}`;ws.getCell("B3").value="Class: ";ws.getCell("C3").value=S("cls");ws.getCell("B4").value=`Lecturer: ${S("lecturer")}`;
+  ["B1","B2","B3","C3","B4"].forEach(a=>{const c=ws.getCell(a);c.font=F(14,1);c.alignment={vertical:"middle",horizontal:a==="B3"?undefined:"left"}});
+  ws.getRow(1).height=18.5;ws.getRow(3).height=18.5;ws.getRow(4).height=18.5;ws.getRow(6).height=26.25;ws.getRow(7).height=33.75;ws.getRow(8).height=39;
+  ws.mergeCells("B6:B8");ws.mergeCells("C6:C8");ws.getCell("B6").value="NO.";ws.getCell("C6").value="NAME";ws.getCell("D6").value="WEEK";ws.getCell("D7").value="DATE";ws.getCell("D8").value="VENUE";
+  for(let i=0;i<6;i++){const w=w0+i,c1=5+i*2;ws.mergeCells(6,c1,6,c1+1);ws.getCell(6,c1).value=`WEEK ${w}`;
+   [1,2].forEach((m,j)=>{const dc=ws.getCell(7,c1+j);const d=toD(mDate(w,m));dc.value=d||"";dc.numFmt="d mmm yyyy";ws.getCell(8,c1+j).value=venueOf(w,m)})}
+  roster.forEach((p,i)=>{const r=9+i;ws.getRow(r).height=36;ws.getCell(r,2).value=i+1;ws.mergeCells(r,3,r,4);ws.getCell(r,3).value=p.name;
+   for(let k=0;k<12;k++){const w=w0+Math.floor(k/2),m=k%2+1,s=findS(w,m),v=s?.rec?.[p.id];ws.getCell(r,5+k).value=v?MK[v]:""}});
+  for(let r=6;r<=last;r++)for(let c=2;c<=16;c++){const cl=ws.getCell(r,c);const hdr=r<=8;
+   cl.font=hdr?F(c===3?22:16,c<=4||r===6):(c===3?{name:"Aptos",size:18}:F(18));
+   cl.alignment={vertical:"middle",horizontal:(c===3&&!hdr)?"left":"center",wrapText:hdr||c>=4};
+   cl.border={left:(c===2||c===3||c===5||(c>=5&&(c-5)%2===0))?med:thin,right:(c===16||c===2||(c===4))?med:thin,top:(r===6||r===9)?med:thin,bottom:(r===8||r===last)?med:thin}}
+  ws.pageSetup.printArea=`A1:P${last}`;return ws};
+ sheet("W1 - 6",1);sheet("W7 - W12",7);
+ const sm=wb.addWorksheet("Summary",{pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+ sm.columns=[{width:6},{width:18},{width:52},{width:10},{width:8},{width:8},{width:8},{width:10},{width:12},{width:16},{width:14},{width:13},{width:22}];
+ sm.getCell("A1").value=`Attendance Summary ${S("session")}`;sm.getCell("A2").value=`Course: ${S("course")}   Class: ${S("cls")}   Lecturer: ${S("lecturer")}`;
+ sm.getCell("A3").value=`${wkSessions().length} of 24 classes recorded · ${H()} hours per class, ${TOT()} hours in total · Limits: absence without reason 10% (${LIM().toFixed(1)} h), absence with MC or supporting letter 10% (${LIM().toFixed(1)} h). Reference: Clause 4.3.4, Diploma Programme KPM Academic Regulations, 12th Edition (2021). Beyond these limits the course must be repeated and an F grade recorded (Clause 4.3.4.3).`;
+ ["A1","A2","A3"].forEach((a,i)=>sm.getCell(a).font=F(i?11:14,1));
+ const hd=["No.","Matric no.","Name","Present","Late","MC","SL","Absent","Hours attended","Absent without reason (h)","MC / letter (h)","Attendance %","Status"];
+ sm.getRow(5).values=hd;sm.getRow(5).eachCell(c=>{c.font=F(11,1);c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border={top:thin,bottom:thin,left:thin,right:thin};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEAF0FF"}}});sm.getRow(5).height=32;
+ roster.forEach((p,i)=>{const x=stat(p),wv=worst(x);const row=sm.getRow(6+i);row.values=[i+1,p.matrik,p.name,x.H,x.L,x.MC,x.SL,x.TH,x.att,x.uH,x.eH,x.pct===null?"":x.pct/100,wv==="over"?"Exceeded limit (4.3.4.3)":wv==="warn"?"Warning":"OK"];
+  row.eachCell((c,ci)=>{c.border={top:thin,bottom:thin,left:thin,right:thin};c.alignment={horizontal:ci===3?"left":"center",vertical:"middle"};if(ci===12)c.numFmt="0%";if(ci===13&&wv!=="ok")c.font={bold:true,color:{argb:wv==="over"?"FFC4302B":"FFC26A06"}}})});
+ const lg=8+roster.length;
+ const lr=lg+3;sm.getCell(`A${lr}`).value="Class log";sm.getCell(`A${lr}`).font=F(12,1);
+ const lh=["Week","Meeting","Planned date","Date held","Class type","Venue","Replacement reason","Topic"];sm.getRow(lr+1).values=lh;sm.getRow(lr+1).eachCell(c=>{c.font=F(11,1);c.border={top:thin,bottom:thin,left:thin,right:thin};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEAF0FF"}}});
+ let li=lr+2;for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const s=findS(w,m);if(!s)continue;const r=sm.getRow(li++);r.values=[w,m,toD(s.planned||planned(w,m))||"",toD(s.date)||"",(MODE[s.mode]||"Face-to-face")+(s.rep?" (replacement)":""),s.venue||venueOf(w,m),s.rep?.reason||"",s.topik?"Topic "+s.topik:""];r.getCell(3).numFmt="d mmm yyyy";r.getCell(4).numFmt="d mmm yyyy";r.eachCell(c=>c.border={top:thin,bottom:thin,left:thin,right:thin})}
+ sm.getCell(`A${lg}`).value="Legend: / present · L late (counted as present) · MC medical certificate · SL supporting letter · X absent without reason";sm.getCell(`A${lg}`).font=F(10);
+ const buf=await wb.xlsx.writeBuffer();
+ try{await dls.save({filename:`Attendance_${normK(S("cls"))}_${S("session").replace(/[^\w-]+/g,"_")}.xlsx`,data:new Blob([buf])});toast("Excel file saved.")}catch(e){if(e?.code!=="declined")toast("The file could not be saved ("+(e?.code||"error")+").")}
+}
+
+/* ---------- lecturer reference: timetable & academic calendar ---------- */
+const TT={periods:["8:30 - 9:30","9:30 - 10:30","10:30 - 11:30","11:30 - 12:30","12:30 - 13:30","13:30 - 14:30","14:30 - 15:30","15:30 - 16:30","16:30 - 17:30"],
+ slots:[{d:3,p:3,n:2,t:"LAW2523 Business Law",s:"DLM 4A · BK13",c:"law"},{d:4,p:3,n:2,t:"LAW2523 Business Law",s:"DLM 4A · BK13",c:"law"},{d:3,p:6,n:2,t:"Knowledge Assembly",s:"",c:"asm"},{d:5,p:1,n:1,t:"Friday Assembly",s:"",c:"fri"}]};
+const CAL=[["W1","2026-12-07","2026-12-13",""],["W2","2026-12-14","2026-12-20",""],["W3","2026-12-21","2026-12-27","Blended learning 21-25 Dec · Christmas 25 Dec"],["W4","2026-12-28","2027-01-03","New Year's Day 1 Jan"],["W5","2027-01-04","2027-01-10",""],["W6","2027-01-11","2027-01-17","STEMHEX2027 (KMK) 16-17 Jan"],["MSB","2027-01-18","2027-01-24","Mid-semester break · Thaipusam 22 Jan"],["W7","2027-01-25","2027-01-31","Mara Industri Prihatin @ Sg. Koyan 29-31 Jan"],["W8","2027-02-01","2027-02-07","Revision days (IEP) 1-2 Feb · Chinese New Year 6 Feb"],["W9","2027-02-08","2027-02-14","Blended learning 8-12 Feb"],["W10","2027-02-15","2027-02-21",""],["W11","2027-02-22","2027-02-28",""],["W12","2027-03-01","2027-03-07","Blended learning 1-5 Mar"],["SB/RV","2027-03-08","2027-03-14","Revision days 8-9 & 12-14 Mar · Aidilfitri 10 Mar"],["EX","2027-03-15","2027-03-21","Final exam"],["SH","2027-03-22","2027-03-28","Semester holiday · Sultan of Johor's Birthday 23 Mar · BPT Senate 26 Mar"]];
+const KEYD=[["3 Dec 2026","Registration (new students)"],["6 Dec 2026","Registration (senior students)"],["7 Dec 2026","Session 3 lectures begin"],["21-25 Dec 2026","Blended learning"],["16-17 Jan 2027","STEMHEX2027 (KMK)"],["18-22 Jan 2027","Mid-semester break"],["29-31 Jan 2027","Mara Industri Prihatin @ Sg. Koyan, Pahang"],["1-2 Feb 2027","Revision days (IEP)"],["8-12 Feb 2027","Blended learning (excluding Pra Diploma)"],["1-5 Mar 2027","Blended learning"],["8-9 & 12-14 Mar 2027","Revision days"],["15-21 Mar 2027","Final exam"],["22-28 Mar 2027","Semester holiday"],["26 Mar 2027","BPT Senate"]];
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const sh=s=>fmtD(s).replace(/ \d{4}$/,"");
+function nowWeek(){const t=todayISO();return CAL.find(r=>t>=r[1]&&t<=r[2])||null}
+function nextClass(){const t=todayISO();for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const d=planned(w,m);if(d&&d>=t&&!findS(w,m))return{w,m,d}}return null}
+V.schedule=()=>{startData();const nw=nowWeek(),nc=nextClass(),t=todayISO();const td=new Date().getDay();
+ const cell=(d,p)=>{const s=TT.slots.find(x=>x.d===d&&x.p===p);if(s)return `<td colspan="${s.n}" class="tts ${s.c}"><b>${esc(s.t)}</b>${s.s?`<br><span>${esc(s.s)}</span>`:""}</td>`;if(TT.slots.some(x=>x.d===d&&p>x.p&&p<x.p+x.n))return"";if(p===5)return d===1?`<td rowspan="5" class="tts lunch">Lunch</td>`:"";return `<td></td>`};
+ return `<section class="card"><div class="ttl"><h2>This week</h2><span class="chip bl">Lecturer reference only</span></div>
+ <div class="facts f4"><div><b>${nw?esc(nw[0]):t<CAL[0][1]?"Soon":"-"}</b><span>${nw?esc(sh(nw[1]))+" - "+esc(sh(nw[2])):t<CAL[0][1]?"Session 3 starts 7 Dec":"Session ended"}</span></div>
+ <div><b>${nc?`W${nc.w} M${nc.m}`:"-"}</b><span>Next class to record</span></div><div><b>${nc?esc(sh(nc.d)):"-"}</b><span>${nc?esc(DAYN[+S(nc.m===1?"d1":"d2")])+" "+esc(S("time")):""}</span></div><div><b>${esc(nc?(isBL(nc.w)?"Online":venueOf(nc.w,nc.m)):"-")}</b><span>${nc&&isBL(nc.w)?"Blended learning week":"Venue"}</span></div></div>
+ ${nw&&nw[3]?`<div class="rule">${esc(nw[3])}</div>`:""}${(()=>{const w=nw&&/^W\d+$/.test(nw[0])?+nw[0].slice(1):(nc?nc.w:0);const p=w&&sowFor(w);return p?`<div class="rule"><b>SOW Week ${w}:</b> ${esc(p.ch)}</div>`:""})()}</section>
+ ${sowHtml()}
+ <section class="card"><div class="ttl"><h2>My timetable</h2><span class="mute">Session 3 2026/2027 · effective 7 Dec 2026</span></div>
+ <div class="ttwrap"><table class="tt"><thead><tr><th></th>${TT.periods.map((p,i)=>`<th>${i===5?"Lunch":i<5?i+1:i}<br><small>${p}</small></th>`).join("")}</tr></thead>
+ <tbody>${[1,2,3,4,5].map(d=>`<tr class="${d===td?"today":""}"><th>${DAYN[d].slice(0,3).toUpperCase()}</th>${TT.periods.map((_,p)=>cell(d,p)).join("")}</tr>`).join("")}</tbody></table></div>
+ <p class="note">Kolej Profesional MARA Bandar Penawar · timetable generated 2 Dec 2026. Today's row is highlighted.</p></section>
+ <section class="card"><div class="ttl"><h2>Academic calendar</h2><span class="mute">Session 3 2026/2027 · 7 Dec 2026 - 28 Mar 2027</span></div>
+ <table class="stack cal"><thead><tr><th>Week</th><th>Dates</th><th>Classes</th><th>Notes</th></tr></thead><tbody>${CAL.map(r=>{const w=/^W(\d+)$/.test(r[0])?+r[0].slice(1):0;const on=t>=r[1]&&t<=r[2];
+  const cls=w?[1,2].map(m=>{const s=findS(w,m),d=mDate(w,m);return `<span class="chip ${s?"okc":""}">${s?"✓ ":""}${esc(sh(d))}${s?.rep?" R":""}</span>`}).join(" "):"";
+  return `<tr class="${on?"today":""} ${w?"":"nw"} ${w&&isBL(w)?"blr":""}"><td><b>${esc(r[0])}</b>${w&&isBL(w)?' <span class="blt">BL</span>':""}</td><td>${esc(sh(r[1]))} - ${esc(sh(r[2]))}</td><td>${cls}</td><td>${esc(r[3])}</td></tr>`}).join("")}</tbody></table>
+ <h3 style="font-size:18px;margin:20px 0 8px">Key dates</h3><div class="keyd">${KEYD.map(([d,e])=>`<div><b>${esc(d)}</b><span>${esc(e)}</span></div>`).join("")}</div>
+ <h3 style="font-size:18px;margin:20px 0 8px">Public holidays</h3><div class="keyd">${Object.entries(HOL).map(([d,n])=>`<div><b>${esc(fmtD(d))}</b><span>${esc(n)}</span></div>`).join("")}</div>
+ <p class="note">Source: KPM eAcademic Calendar, KPM Bandar Penawar, Academic Year 2026/2027. Ticked dates are classes already recorded.</p></section>`};
+
+/* ---------- Scheme of Work (SOW LAW2523, Session 3 2026/2027) ---------- */
+const SOW={lst:"48 hours (4 hours / week x 12 weeks)",prepared:"Nurul Nasihin binti Ariffin (Course Leader)",verified:"Norhasnah bt Mohd Nordin (Head of Department)",date:"28/11/2026",
+ clo:[["CLO1","Discuss the elements of business contract under the Malaysian legal system","C2","PLO1"],["CLO2","Apply the basic elements and legal principles in selected types of business contracts and e-commerce transactions in Malaysia","C3","PLO2"],["CLO3","Demonstrate leadership skills in effectively explaining the features of the Malaysian legal system","A3","PLO8"]],
+ plan:[{w:[1,2],t:1,ch:"Chapter 1: Malaysian Legal System",parts:[{s:["1.1 Definition & aim of law","1.2 Classification of law","1.3 Sources of Malaysian law"],clo:1,a:"Assessment 2: Written test 1 (Week 6, 1 hour)"},{s:["1.4 Malaysian constitution","1.5 Judicial system in Malaysia","1.6 Alternative Dispute Resolution"],clo:3,a:"Assessment 1: Assignment (out Week 3, in Week 6, 3 weeks)"}]},
+  {w:[3,5],t:2,ch:"Chapter 2: Law of Contract",parts:[{s:["2.1 Definition of contract","2.2 Essential elements of a valid contract: proposal, acceptance, consideration, intention to create legal relations, legal capacity, free consent"],clo:1,a:"Assessment 2: Written test 1 (1 hour)"}]},
+  {w:[6,7],t:3,ch:"Chapter 3: Legal Aspects of E-Commerce",parts:[{s:["3.1 Laws governing e-commerce in Malaysia","3.2 Electronic Commerce Act 2006","3.3 Computer Crimes Act 1997","3.4 Financial Services Act 2013 & Islamic Financial Services Act 2013","3.5 Digital Signature Act 1997"],clo:2,a:"Assessment 3: Written test 2 (Week 10, 1 hour)"}]},
+  {w:[8,10],t:4,ch:"Chapter 4: Law of Sale of Goods",parts:[{s:["4.1 Introduction to Sale of Goods","4.2 Terms of Contract","4.3 Transfer of Ownership","4.4 Performance of the Contract","4.5 Remedies for Breach of Contract","4.6 Consumer Protection under Consumer Protection Act 1999"],clo:2,a:"Assessment 4: Final Examination (2 hours)"}]},
+  {w:[11,12],t:6,ch:"Chapter 5: Law of Agency",parts:[{s:["5.1 Introduction to law of agency","5.2 Creation of agency","5.3 The authority of an agent","5.4 Duties of an agent and a principal","5.5 Categories of principal and the effects of the contract made by agent","5.6 Termination of an agency contract"],clo:2,a:"Assessment 4: Final Examination (2 hours)"}]}],
+ assess:[["Assignment",3,"3 weeks","20%","1.4, 1.5 & 1.6","Out Week 3, in Week 6"],["Test 1",6,"1 hour","20%","1.1, 1.2, 1.3, 2.1 & 2.2",""],["Test 2",10,"1 hour","20%","Chapter 3",""],["Final Examination",0,"2 hours","40%","Chapters 4 & 5","Exam week 15-21 Mar 2027"]],
+ assessors:["Nurul Nasihin Ariffin","Adam Muhammad Ihsan bin Mohd Shani"],
+ refs:["Lee Mei Pheng & Ivan Jeron Detta (2018), Business Law: Revision Series, 3rd ed., Kuala Lumpur: Oxford University Press","Federal Constitution, Contracts Act 1950, Sale of Goods Act 1957, Consumer Protection Act 1999, Electronic Commerce Act 2006, Computer Crimes Act 1997, Financial Services Act 2013, Digital Signature Act 1997"]};
+const sowFor=w=>SOW.plan.find(p=>w>=p.w[0]&&w<=p.w[1]);
+const wkRange=w=>{const a=planned(w,1),b=planned(w,2);return a&&b?`${sh(a)} & ${sh(b)}`:""};
+function sowHtml(stu){const nwk=(nowWeek()||[""])[0];const cur=/^W\d+$/.test(nwk)?+nwk.slice(1):0;
+ return `<section class="card" id="sow">${stu?`<button class="btn sm" data-go="topics" style="margin-bottom:14px">${svg("back",18)}All topics</button>`:""}<div class="ttl"><h2>Scheme of Work</h2><span class="mute">LAW2523 · Session 3 2026/2027 · ${esc(SOW.lst)}</span></div>
+ <h3 style="font-size:17px;margin:0 0 8px">Course learning outcomes</h3>
+ <div class="keyd" style="margin-bottom:16px">${SOW.clo.map(c=>`<div><b>${c[0]} <span class="chip bl">${c[2]} · ${c[3]}</span></b><span>${esc(c[1])}</span></div>`).join("")}</div>
+ <h3 style="font-size:17px;margin:0 0 8px">Weekly plan</h3>
+ <table class="stack sowt"><thead><tr><th>Week</th><th>Topic</th><th>CLO</th><th>Assessment</th></tr></thead><tbody>${SOW.plan.map(p=>p.parts.map((pt,i)=>{const on=cur>=p.w[0]&&cur<=p.w[1];return `<tr class="${on?"today":""}"><td><b>W${p.w[0]}${p.w[1]!==p.w[0]?"-"+p.w[1]:""}</b>${i===0?`<br><span class="mute">${esc(sh(planned(p.w[0],1)))} - ${esc(sh(planned(p.w[1],2)))}</span>`:` <span class="mute">(cont.)</span>`}</td><td><b>${esc(p.ch)}</b><ul>${pt.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></td><td><span class="chip bl">CLO${pt.clo}</span></td><td>${esc(pt.a)}</td></tr>`}).join("")).join("")}</tbody></table>
+ <h3 style="font-size:17px;margin:20px 0 8px">Assessment details</h3>
+ <table class="stack"><thead><tr><th>Assessment</th><th>Week</th><th>Date</th><th>Duration</th><th>Weight</th><th>Chapters covered</th></tr></thead><tbody>${SOW.assess.map(a=>`<tr><td><b>${esc(a[0])}</b></td><td>${a[1]?"Week "+a[1]:"Exam week"}</td><td>${a[1]?esc(wkRange(a[1])):"15-21 Mar 2027"}${a[5]?`<br><span class="mute">${esc(a[5])}</span>`:""}</td><td>${esc(a[2])}</td><td><b>${esc(a[3])}</b></td><td>${esc(a[4])}</td></tr>`).join("")}</tbody></table>
+ ${stu?"":`<div class="rule">Note: the Chapter 2 row of the SOW says Written test 1 is out in Week 7, while the assessment details table and the Chapter 1 row say Week 6. This app follows Week 6. Confirm with the course leader.</div>`}
+ <div class="keyd" style="margin-top:16px"><div><b>Assessors</b><span>${SOW.assessors.map(esc).join("<br>")}</span></div><div><b>Prepared / verified</b><span>${esc(SOW.prepared)}<br>${esc(SOW.verified)}<br>${esc(SOW.date)}</span></div><div><b>References</b><span>${SOW.refs.map(esc).join("<br><br>")}</span></div></div>
+ <p class="note">Source: SOW LAW2523 Session 3 2026/2027, KPM Bandar Penawar. For internal circulation only.</p></section>`}
+V.sow=()=>sowHtml(true);
+
+/* ---------- table labels on phones ---------- */
+new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- start ---------- */
+const SO=!!window.LAW_STUDENT_ONLY;if(SO){store.set("law_role","student");try{sessionStorage.removeItem("law_pen")}catch(e){}}
+const h=location.hash.slice(1);
+if(SO||store.get("law_role")==="student"){role="student";$("pilih").hidden=true;
+ if(/^topic-[1-6]$/.test(h))go("topic",+h.split("-")[1]);else if(NAV.student.some(x=>x[0]===h)||h==="sow")go(h);else go("home");}
+else if(unlocked){role="lecturer";$("pilih").hidden=true;go(NAV.lecturer.some(x=>x[0]===h)?h:"desk")}
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
