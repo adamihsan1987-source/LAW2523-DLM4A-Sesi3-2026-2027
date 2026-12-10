@@ -514,12 +514,12 @@ async function qcode(id,win){const key=qkGet();if(!key)return "";if(hkFor!==key)
  const ck=id+"|"+win;if(hcache.has(ck))return hcache.get(ck);const b=new Uint8Array(await crypto.subtle.sign("HMAC",hk,new TextEncoder().encode("law2523|"+ck)));
  const c=String(((b[0]<<24>>>0)+(b[1]<<16)+(b[2]<<8)+b[3])%9000+1000);hcache.set(ck,c);return c}
 async function startQr(){
- if(!(await needKey()))return;
+ await needKey();
  const id=sidOf(st.w,st.m),w=st.w,m=st.m;let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker. Check the internet connection.")}
  const qr=Q(0,"M");qr.addData(settings.formUrl);qr.make();
  const o=$("qrov");o.classList.remove("reg");o.hidden=false;$("qrWk").textContent=`Week ${w} · Meeting ${m}`;$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
  const log={codes:[...((qrLogs[id]||{}).codes||[])]};let end=Date.now()+(+settings.mins||10)*60000,curW=-1,tick=0;
- const newCode=async()=>{const wn=Math.floor(Date.now()/QW);if(wn===curW)return;curW=wn;tick=wn*QW;const c=await qcode(id,wn);$("qrCode").textContent=c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m})};
+ const newCode=async()=>{const wn=Math.floor(Date.now()/QW);if(wn===curW)return;curW=wn;tick=wn*QW;let c="";try{c=await qcode(id,wn)}catch(e){}if(!/^\d{4}$/.test(c)){c=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000);if(!startQr.warned){startQr.warned=1;toast("Codes on this screen can only be checked on this same device.")}}$("qrCode").textContent=c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m})};
  const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen and import the Forms results.";clearInterval(qrRun);qrRun=null;return}
   if(Math.floor(now/QW)!==curW)newCode();$("qrBar").style.width=Math.max(0,100-(now-tick)/300)+"%";const s=Math.ceil((end-now)/1000);$("qrLeft").textContent=`Check-in closes in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
  $("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type the code shown here. The code changes every 30 seconds.";
@@ -533,8 +533,8 @@ const parseT=v=>{if(v instanceof Date)return v.getTime();if(typeof v==="number")
 const inWin=(t,x)=>{for(let k=-14;k<=14;k++){const tt=t+k*36e5;if(tt>=x.t-60000&&tt<=x.t+180000)return true}return false};
 async function importForms(file){
  const id=sidOf(st.w,st.m),codes=(qrLogs[id]||{}).codes||[];
- if(!(await needKey()))return;
- const keyOk=async(code,t)=>{if(isNaN(t))return false;for(let k=-14;k<=14;k++){const wn=Math.floor((t+k*36e5)/QW);for(let j=-2;j<=6;j++)if(await qcode(id,wn-j)===code)return true}return false};
+ const hasKey=await needKey();if(!hasKey&&!codes.length)return toast("No QR codes were shown for this meeting on this device.");
+ const keyOk=async(code,t)=>{if(!hasKey||isNaN(t))return false;for(let k=-14;k<=14;k++){const wn=Math.floor((t+k*36e5)/QW);for(let j=-2;j<=6;j++)if(await qcode(id,wn-j)===code)return true}return false};
  let X;try{X=await lib(XLIB,"XLSX")}catch(e){return toast("Could not load the Excel reader. Check the internet connection.")}
  let rows;try{const wb=X.read(await file.arrayBuffer(),{type:"array",cellDates:true});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""})}catch(e){return toast("This file could not be read. Download the results as .xlsx and try again.")}
  if(!rows.length)return toast("The file has no responses.");
