@@ -196,15 +196,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .qrcard{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ortint);border-radius:14px;padding:14px;margin:4px 0 14px}
 .qrcard .acts2{display:flex;gap:8px;flex-wrap:wrap}.btn:disabled{opacity:.5;cursor:not-allowed}
 .chip.okc{background:light-dark(#e3f5ea,#14301f);color:var(--ok)}
-#qrov{position:fixed;inset:0;z-index:95;background:radial-gradient(120% 80% at 50% 0%,#3a5ee6 0%,#2346c4 45%,#1a3399 100%);color:#fff;overflow:auto;padding:clamp(16px,3vw,36px)}
+#qrov{container-type:inline-size;position:fixed;inset:0;z-index:95;background:radial-gradient(120% 80% at 50% 0%,#3a5ee6 0%,#2346c4 45%,#1a3399 100%);color:#fff;overflow:auto;padding:clamp(16px,3vw,36px)}
 #qrov[hidden]{display:none}#qrHc:empty{display:none}
 .qh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1600px;margin:0 auto 18px}
 .qh b{font-size:clamp(18px,2.4vw,26px)}.qh span{opacity:.85}
 .qgrid{max-width:1600px;margin:0 auto;display:flex;flex-direction:row;flex-wrap:nowrap;gap:clamp(16px,3vw,40px);align-items:center;justify-content:center}
-@media(orientation:portrait) and (max-width:760px){.qgrid{flex-direction:column}#qrImg{width:min(100%,60vh)!important}}
-#qrImg{background:#fff;border-radius:24px;padding:14px;aspect-ratio:1;flex:none;width:min(44vw,68vh);margin:0}#qrImg svg{width:100%;height:100%;display:block}
-.qc{flex:1 1 0;min-width:0;max-width:760px;text-align:center;position:relative;z-index:2;background:#fff;color:#14215c;border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 30px rgba(0,0,0,.25)}.qc small{font-weight:700;letter-spacing:.04em;opacity:.85}
-#qrCode{font-size:clamp(72px,min(15vw,26vh),260px);font-weight:800;line-height:1;margin:8px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+@container (max-width:600px){.qgrid{flex-direction:column}#qrImg{width:min(100%,420px)!important}#qrCode{font-size:26cqw!important}}
+#qrImg{background:#fff;border-radius:24px;padding:14px;aspect-ratio:1;flex:none;width:min(40cqw,640px);margin:0}#qrImg svg{width:100%;height:100%;display:block}
+.qc{flex:1 1 0;min-width:0;max-width:900px;text-align:center;position:relative;z-index:2;background:#fff;color:#14215c;border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 30px rgba(0,0,0,.25)}.qc small{font-weight:700;letter-spacing:.04em;opacity:.85}
+#qrCode{font-size:clamp(72px,15cqw,300px);font-weight:800;line-height:1;margin:8px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
 .qbar{height:10px;background:#e3e8fb;border-radius:6px;overflow:hidden;max-width:420px;margin:0 auto}#qrBar{height:100%;background:var(--or);width:100%}
 #qrLeft{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:18px 0 8px}#qrNote{max-width:440px;margin:0 auto;opacity:.9}
 .regbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:14px;padding:14px;margin-bottom:12px}.regbox .acts2{display:flex;gap:8px;flex-wrap:wrap}
@@ -260,7 +260,7 @@ table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
 .mbox{background:var(--card);border-radius:20px;padding:22px;width:min(760px,100%);max-height:92vh;overflow:auto}
 .regstat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}.regstat>div{flex:1;min-width:200px}
 .impbox{border:2px solid var(--pri2);border-radius:14px;padding:14px;margin-bottom:12px}
-#qrov.reg #qrExt,#qrov.reg .qbar{display:none}#qrov.reg #qrCode{font-size:clamp(48px,min(8vw,14vh),120px)}
+#qrov.reg #qrExt,#qrov.reg .qbar{display:none}#qrov.reg #qrCode{font-size:clamp(40px,8cqw,140px)}
 </style>
 <div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR check-in">
  <div class="qh"><div><b>LAW2523 Business Law · DLM 4A</b><br><span id="qrWk"></span> <span id="qrHc" style="display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:#fff;color:#14215c;font-weight:800;opacity:1"></span></div><div style="display:flex;gap:8px"><button class="btn" id="qrExt">+2 minutes</button><button class="btn or" id="qrClose">Close</button></div></div>
