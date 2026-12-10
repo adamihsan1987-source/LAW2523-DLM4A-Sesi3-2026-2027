@@ -197,15 +197,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .qrcard .acts2{display:flex;gap:8px;flex-wrap:wrap}.btn:disabled{opacity:.5;cursor:not-allowed}
 .chip.okc{background:light-dark(#e3f5ea,#14301f);color:var(--ok)}
 #qrov{position:fixed;inset:0;z-index:95;background:radial-gradient(120% 80% at 50% 0%,#3a5ee6 0%,#2346c4 45%,#1a3399 100%);color:#fff;overflow:auto;padding:clamp(16px,3vw,36px)}
-#qrov[hidden]{display:none}
+#qrov[hidden]{display:none}#qrHc:empty{display:none}
 .qh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1200px;margin:0 auto 18px}
 .qh b{font-size:clamp(18px,2.4vw,26px)}.qh span{opacity:.85}
 .qgrid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
 @media(max-width:760px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 #qrImg{background:#fff;border-radius:24px;padding:14px;aspect-ratio:1;max-width:min(100%,62vh);margin:0 auto;width:100%}#qrImg svg{width:100%;height:100%;display:block}
-.qc{text-align:center}.qc small{font-weight:700;letter-spacing:.04em;opacity:.85}
+.qc{text-align:center;position:relative;z-index:2;background:#fff;color:#14215c;border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 30px rgba(0,0,0,.25)}.qc small{font-weight:700;letter-spacing:.04em;opacity:.85}
 #qrCode{font-size:clamp(64px,12vw,150px);font-weight:800;line-height:1;margin:8px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
-.qbar{height:10px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;max-width:420px;margin:0 auto}#qrBar{height:100%;background:var(--or);width:100%}
+.qbar{height:10px;background:#e3e8fb;border-radius:6px;overflow:hidden;max-width:420px;margin:0 auto}#qrBar{height:100%;background:var(--or);width:100%}
 #qrLeft{font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:18px 0 8px}#qrNote{max-width:440px;margin:0 auto;opacity:.9}
 .regbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:14px;padding:14px;margin-bottom:12px}.regbox .acts2{display:flex;gap:8px;flex-wrap:wrap}
 .cls{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;margin:0 0 12px}
@@ -263,7 +263,7 @@ table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
 #qrov.reg #qrExt,#qrov.reg .qbar{display:none}#qrov.reg #qrCode{font-size:clamp(48px,8vw,96px)}
 </style>
 <div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR check-in">
- <div class="qh"><div><b>LAW2523 Business Law · DLM 4A</b><br><span id="qrWk"></span></div><div style="display:flex;gap:8px"><button class="btn" id="qrExt">+2 minutes</button><button class="btn or" id="qrClose">Close</button></div></div>
+ <div class="qh"><div><b>LAW2523 Business Law · DLM 4A</b><br><span id="qrWk"></span> <span id="qrHc" style="display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:#fff;color:#14215c;font-weight:800;opacity:1"></span></div><div style="display:flex;gap:8px"><button class="btn" id="qrExt">+2 minutes</button><button class="btn or" id="qrClose">Close</button></div></div>
  <div class="qgrid"><div id="qrImg"></div><div class="qc"><small>SESSION CODE</small><div id="qrCode">----</div><div class="qbar"><div id="qrBar"></div></div><div id="qrLeft"></div><p id="qrNote"></p></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -519,8 +519,8 @@ async function startQr(){
  const qr=Q(0,"M");qr.addData(settings.formUrl);qr.make();
  const o=$("qrov");o.classList.remove("reg");o.hidden=false;$("qrWk").textContent=`Week ${w} · Meeting ${m}`;$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
  const log={codes:[...((qrLogs[id]||{}).codes||[])]};let end=Date.now()+(+settings.mins||10)*60000,curW=-1,tick=0;
- const newCode=async()=>{const wn=Math.floor(Date.now()/QW);if(wn===curW)return;curW=wn;tick=wn*QW;let c="";try{c=await qcode(id,wn)}catch(e){}if(!/^\d{4}$/.test(c)){c=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000);if(!startQr.warned){startQr.warned=1;toast("Codes on this screen can only be checked on this same device.")}}$("qrCode").textContent=c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m})};
- const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen and import the Forms results.";clearInterval(qrRun);qrRun=null;return}
+ const newCode=async()=>{const wn=Math.floor(Date.now()/QW);if(wn===curW)return;curW=wn;tick=wn*QW;let c="";try{c=await qcode(id,wn)}catch(e){}if(!/^\d{4}$/.test(c)){c=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000);if(!startQr.warned){startQr.warned=1;toast("Codes on this screen can only be checked on this same device.")}}$("qrCode").textContent=c;$("qrHc").textContent="Code "+c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m})};
+ const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrHc").textContent="";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen and import the Forms results.";clearInterval(qrRun);qrRun=null;return}
   if(Math.floor(now/QW)!==curW)newCode();$("qrBar").style.width=Math.max(0,100-(now-tick)/300)+"%";const s=Math.ceil((end-now)/1000);$("qrLeft").textContent=`Check-in closes in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
  $("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type the code shown here. The code changes every 30 seconds.";
  $("qrExt").onclick=()=>{end=Math.max(end,Date.now())+120000;if(!qrRun){curW=-1;newCode();qrRun=setInterval(loop,250)}toast("Check-in extended by 2 minutes.")};
@@ -604,7 +604,7 @@ async function commitImport(){if(!imp)return;const next=roster.map(p=>({...p}));
 async function showReg(){let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker.")}
  const qr=Q(0,"M");qr.addData(settings.regUrl);qr.make();const o=$("qrov");o.hidden=false;o.classList.add("reg");
  $("qrWk").textContent="Student registration";$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
- $("qrCode").textContent="Register";$("qrLeft").textContent=settings.regUrl.replace(/^https:\/\//,"");$("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type your matric number. Do this once only.";
+ $("qrCode").textContent="Register";$("qrHc").textContent="";$("qrLeft").textContent=settings.regUrl.replace(/^https:\/\//,"");$("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type your matric number. Do this once only.";
  $("qrClose").onclick=()=>{o.classList.remove("reg");closeQr()}}
 
 /* ---------- semester setup, rules & report ---------- */
