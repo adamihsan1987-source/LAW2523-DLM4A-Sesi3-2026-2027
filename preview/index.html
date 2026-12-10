@@ -130,6 +130,8 @@ main{max-width:1100px;margin:-44px auto 0;padding:0 max(4vw,16px);position:relat
 .rc.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
 .decks{display:grid;gap:10px;margin-top:6px}.deck{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 .deck img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}.deck b{display:block}.deck small{color:var(--mute)}
+#vv{position:fixed;inset:0;z-index:96;background:#0d1330;color:#fff;display:flex;flex-direction:column;padding-bottom:16px}#vv[hidden]{display:none}
+.vth{position:relative;flex:none}.vth img{width:120px}.vth i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:22px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 #sv{position:fixed;inset:0;z-index:96;background:#0d1330;color:#fff;display:flex;flex-direction:column}#sv[hidden]{display:none}
 .svh{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}.svh b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .svm{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;position:relative;touch-action:pan-y}
@@ -282,6 +284,10 @@ table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
  <div class="svm" id="svM"><button class="svn" id="svP" aria-label="Previous slide">&#8249;</button><img id="svI" alt=""><button class="svn" id="svN" aria-label="Next slide">&#8250;</button></div>
  <div class="svf"><span id="svC"></span></div>
 </div>
+<div id="vv" hidden role="dialog" aria-modal="true" aria-label="Teaching video">
+ <div class="svh"><b id="vvT"></b><button class="btn sm or" id="vvX">Close</button></div>
+ <div class="svm"><video id="vvV" controls playsinline preload="metadata" controlslist="nodownload" style="max-width:100%;max-height:100%;aspect-ratio:16/9;background:#000;border-radius:6px"></video></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
  <form class="gbox" id="gForm">
@@ -313,7 +319,10 @@ const MATS={1:{slaid:[
  {id:"1.1",t:"Introduction to the Malaysian Legal System",n:10},
  {id:"1.2",t:"The Federal Constitution Is the Supreme Law",n:11},
  {id:"1.3",t:"Classification of Law",n:9},
- {id:"1.4",t:"Sources of Law",n:9}]}};
+ {id:"1.4",t:"Sources of Law",n:9}],
+ video:[{id:"1.1",t:"Introduction to the Malaysian Legal System",d:"3:49"},{id:"1.2",t:"The Federal Constitution Is the Supreme Law",d:"4:04"},{id:"1.3",t:"Classification of Law",d:"3:59"},
+  {id:"1.4",t:"Sources of Law",d:"3:56"},{id:"1.5",t:"Judicial Precedent",d:"6:49"},{id:"1.6",t:"Alternative Dispute Resolution",d:"7:11"}]}};
+const vidSrc=(t,v,ext)=>`videos/t${t}/${v.id.split(".")[1]}.${ext}`;
 const deckImg=(t,d,i)=>`slides/t${t}/${d.id.split(".")[1]}-${String(i).padStart(2,"0")}.webp`,deckFile=(t,d,ext)=>`slides/t${t}/Topic_${d.id}.${ext}`;
 const RES=[["nota","Notes","Concise notes for each subtopic with key sections and cases.","#2346c4","var(--tint)"],["slaid","Slides","Lecture slides for revision.","#0a8f8a","light-dark(#e3f6f5,#132e2d)"],["video","Teaching videos","Animated videos with subtitles.","#d6336c","light-dark(#fde8ef,#33161f)"],["latihan","Exercises","MCQ, True/False and ILAC scenario questions.","#e2761b","var(--ortint)"]];
 const NAV={student:[["home","Home","home"],["topics","Topics","book"],["myatt","Attendance","users"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["report","Report","chart"]]};
@@ -365,7 +374,7 @@ function render(){
  $("app").innerHTML=`<div class="siapa">${who}</div>`+V[view]();
  if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();
 }
-const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small>${MATS[t.n]?`<span class="chip okc" style="margin-top:8px">Slides available</span>`:`<span class="chip or" style="margin-top:8px">Materials coming soon</span>`}</span></button>`;
+const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small>${MATS[t.n]?`<span class="chip okc" style="margin-top:8px">${[MATS[t.n].slaid&&"Slides",MATS[t.n].video&&"Videos"].filter(Boolean).join(" & ")} available</span>`:`<span class="chip or" style="margin-top:8px">Materials coming soon</span>`}</span></button>`;
 const V={};
 V.home=()=>`<section class="card"><div class="hero"><div><span class="chip bl">Semester 4 · DLM 4A</span><h2 style="margin-top:10px">Business Law, made clear and practical</h2><p class="mute" style="font-size:16px;margin:0">Learn how Malaysian law shapes contracts, online trade, the sale of goods, consumer rights and agency in the logistics world.</p></div>
  <div class="facts"><div><b>6</b><span>Topics</span></div><div><b>${TOPICS.reduce((a,t)=>a+t.subs.length,0)}</b><span>Subtopics</span></div><div><b>12</b><span>Weeks</span></div></div></div></section>
@@ -373,6 +382,9 @@ V.home=()=>`<section class="card"><div class="hero"><div><span class="chip bl">S
  <section class="card"><div class="ttl"><h2>Announcements</h2></div><div class="ann">No announcements yet. Class notices from your lecturer will appear here.</div></section>`;
 V.topics=()=>`<section class="card"><div class="ttl"><h2>All topics</h2><span class="mute">Tap a topic to open it</span></div><button class="tc sowc" data-go="sow"><span class="tno" style="background:var(--or)">${svg("cal",30)}</span><span><b>Scheme of Work</b><small>Course outcomes, weekly plan and assessments · Session 3 2026/2027</small><span class="chip bl" style="margin-top:8px">Start here</span></span></button><div class="tgrid">${TOPICS.map(tcard).join("")}</div><p class="note">Subtopics follow the LAW2523 Scheme of Work, Session 3 2026/2027.</p></section>`;
 const deckList=tn=>MATS[tn].slaid.map((d,i)=>`<button class="deck" data-deck="${tn}:${i}"><img src="${deckImg(tn,d,1)}" alt="" loading="lazy"><span><b>${esc(d.id)} ${esc(d.t)}</b><small>${d.n} slides · tap to view</small></span></button>`).join("");
+const vidList=tn=>MATS[tn].video.map((v,i)=>`<button class="deck" data-vid="${tn}:${i}"><span class="vth"><img src="${vidSrc(tn,v,"jpg")}" alt="" loading="lazy"><i aria-hidden="true">&#9658;</i></span><span><b>${esc(v.id)} ${esc(v.t)}</b><small>${esc(v.d)} min · tap to play</small></span></button>`).join("");
+function openVid(tn,i){const v=MATS[tn].video[i];$("vvT").textContent=`Topic ${v.id}: ${v.t}`;const el=$("vvV");el.poster=vidSrc(tn,v,"jpg");el.src=vidSrc(tn,v,"mp4");$("vv").hidden=false;try{el.play().catch(()=>{})}catch(e){}}
+function vvClose(){const el=$("vvV");try{el.pause()}catch(e){}el.removeAttribute("src");el.load();$("vv").hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 let svS=null;
 function openDeck(tn,i){const d=MATS[tn].slaid[i];svS={tn,d,k:1};$("svT").textContent=`Topic ${d.id}: ${d.t}`;$("sv").hidden=false;svShow();try{$("sv").focus()}catch(e){}}
 function svShow(){const {tn,d,k}=svS;$("svI").src=deckImg(tn,d,k);$("svI").alt=`Slide ${k} of ${d.n}`;$("svC").textContent=`${k} / ${d.n}`;$("svP").disabled=k<=1;$("svN").disabled=k>=d.n;if(k<d.n){const im=new Image();im.src=deckImg(tn,d,k+1)}}
@@ -380,10 +392,10 @@ const svGo=n=>{if(!svS)return;svS.k=Math.min(svS.d.n,Math.max(1,svS.k+n));svShow
 function svClose(){$("sv").hidden=true;svS=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 async function dlFile(url,name){toast("Preparing download...");try{const b=await (await fetch(url)).blob();let dls=null;try{dls=await window.claude?.use?.("downloads")}catch(e){}
  if(dls){await dls.save({filename:name,data:b});toast("File saved.");return}const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("File downloaded.")}catch(e){if(e?.code!=="declined")toast("The file could not be downloaded.")}}
-document.addEventListener("click",e=>{const d=e.target.closest("[data-deck]");if(d){const [tn,i]=d.dataset.deck.split(":").map(Number);openDeck(tn,i);return}
+document.addEventListener("click",e=>{const vb=e.target.closest("[data-vid]");if(vb){const [tn,i]=vb.dataset.vid.split(":").map(Number);openVid(tn,i);return}const d=e.target.closest("[data-deck]");if(d){const [tn,i]=d.dataset.deck.split(":").map(Number);openDeck(tn,i);return}
  const f=e.target.closest("[data-dl]");if(f){const [tn,i,ext]=f.dataset.dl.split(":");const dk=MATS[+tn].slaid[+i];dlFile(deckFile(+tn,dk,ext),`LAW2523_Topic_${dk.id}_${dk.t.replace(/[^\w]+/g,"_")}.${ext}`)}});
-document.addEventListener("keydown",e=>{if($("sv").hidden)return;if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();svGo(1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();svGo(-1)}else if(e.key==="Escape")svClose()});
-;(()=>{$("svP").onclick=()=>svGo(-1);$("svN").onclick=()=>svGo(1);$("svX").onclick=svClose;
+document.addEventListener("keydown",e=>{if(!$("vv").hidden&&e.key==="Escape"){vvClose();return}if($("sv").hidden)return;if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();svGo(1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();svGo(-1)}else if(e.key==="Escape")svClose()});
+;(()=>{$("vvX").onclick=vvClose;$("svP").onclick=()=>svGo(-1);$("svN").onclick=()=>svGo(1);$("svX").onclick=svClose;
  $("svFs").onclick=()=>{const el=$("sv");try{document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){toast("Full screen is not available here.")}};
  $("svPdf").onclick=()=>{if(!svS)return;const i=MATS[svS.tn].slaid.indexOf(svS.d);dlFile(deckFile(svS.tn,svS.d,"pdf"),`LAW2523_Topic_${svS.d.id}_${svS.d.t.replace(/[^\w]+/g,"_")}.pdf`)};
  let x0=null;$("svM").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});$("svM").addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)svGo(dx<0?1:-1)});
@@ -391,7 +403,8 @@ document.addEventListener("keydown",e=>{if($("sv").hidden)return;if(e.key==="Arr
 V.topic=()=>{const t=TOPICS.find(x=>x.n===topicN)||TOPICS[0];return `<section class="card"><button class="btn sm" data-go="topics" style="margin-bottom:14px">${svg("back",18)}All topics</button>
  <div class="thead"><span class="tno" style="background:${t.c}">${t.n}</span><div><span class="chip bl">Topic ${t.n}</span><h2 style="margin-top:6px">${t.name}</h2></div></div><p style="margin:0 0 20px;max-width:70ch">${t.d}</p>
  <div class="cols"><div><h3 style="font-size:18px;margin-bottom:8px">Subtopics</h3><ul class="subs">${t.subs.map(x=>{const m=x.match(/^(\d\.\d+[a-f]?)\s+(.*)$/);return `<li><b>${m?m[1]:""}</b><span>${esc(m?m[2]:x)}</span></li>`}).join("")}</ul><p class="note">${esc(t.wk)} · following the LAW2523 Scheme of Work, Session 3 2026/2027.</p></div>
- <div><h3 style="font-size:18px;margin-bottom:8px">Learning materials</h3><div class="res">${RES.map(([k,l,d,c,bg])=>{const ds=(MATS[t.n]||{})[k];return `<div class="rc ${ds?"on":""}"><span class="ri" style="background:${bg};color:${c}">${svg(k)}</span><h3>${l}</h3><p>${d}</p>${ds?`<span class="chip okc" style="align-self:flex-start">${ds.length} deck${ds.length>1?"s":""} available</span>`:`<span class="chip or" style="align-self:flex-start">Coming soon</span>`}</div>`}).join("")}</div>
+ <div><h3 style="font-size:18px;margin-bottom:8px">Learning materials</h3><div class="res">${RES.map(([k,l,d,c,bg])=>{const ds=(MATS[t.n]||{})[k];return `<div class="rc ${ds?"on":""}"><span class="ri" style="background:${bg};color:${c}">${svg(k)}</span><h3>${l}</h3><p>${d}</p>${ds?`<span class="chip okc" style="align-self:flex-start">${ds.length} ${k==="video"?"video":"deck"}${ds.length>1?"s":""} available</span>`:`<span class="chip or" style="align-self:flex-start">Coming soon</span>`}</div>`}).join("")}</div>
+ ${(MATS[t.n]||{}).video?`<h3 style="font-size:18px;margin:18px 0 4px">Teaching videos</h3><div class="decks">${vidList(t.n)}</div>`:""}
  ${(MATS[t.n]||{}).slaid?`<h3 style="font-size:18px;margin:18px 0 4px">Slides</h3><div class="decks">${deckList(t.n)}</div>`:""}</div></div>
  <div class="bar" style="margin-top:20px;justify-content:space-between">${t.n>1?`<button class="btn" data-topic="${t.n-1}">${svg("back",18)}Topic ${t.n-1}</button>`:"<span></span>"}${t.n<6?`<button class="btn pri" data-topic="${t.n+1}">Topic ${t.n+1} ›</button>`:""}</div></section>`};
 /* ---------- student attendance report (by matric number) ---------- */
@@ -433,7 +446,7 @@ V.desk=()=>{startData();const ws=sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id)),
  </div></section>`};
 V.materials=()=>{const lbl={nota:"Notes",slaid:"Slides",video:"Teaching videos"};return `<section class="card"><div class="ttl"><h2>Teaching materials</h2></div>
  <div class="atabs" role="tablist">${Object.entries(lbl).map(([k,l])=>`<button role="tab" class="btn sm ${k===matTab?"pri":""}" data-mt="${k}" aria-selected="${k===matTab}">${l}</button>`).join("")}</div>
- <table class="stack"><thead><tr><th>Topic</th><th>Subtopics</th><th>${lbl[matTab]}</th></tr></thead><tbody>${TOPICS.map(t=>`<tr><td><b>${t.n}.</b> ${t.name}</td><td>${t.subs.length} subtopics</td><td>${(()=>{const ds=(MATS[t.n]||{})[matTab];return ds?ds.map((d,i)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0"><b style="min-width:150px">${esc(d.id)} ${esc(d.t)}</b><button class="btn sm" data-deck="${t.n}:${i}">View</button><button class="btn sm" data-dl="${t.n}:${i}:pdf">PDF</button></div>`).join(""):`<span class="chip">Not uploaded yet</span>`})()}</td></tr>`).join("")}</tbody></table>
+ <table class="stack"><thead><tr><th>Topic</th><th>Subtopics</th><th>${lbl[matTab]}</th></tr></thead><tbody>${TOPICS.map(t=>`<tr><td><b>${t.n}.</b> ${t.name}</td><td>${t.subs.length} subtopics</td><td>${(()=>{const ds=(MATS[t.n]||{})[matTab];return ds?ds.map((d,i)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0"><b style="min-width:150px">${esc(d.id)} ${esc(d.t)}</b>${matTab==="video"?`<button class="btn sm" data-vid="${t.n}:${i}">Play (${esc(d.d)})</button>`:`<button class="btn sm" data-deck="${t.n}:${i}">View</button>`}${matTab==="video"?"":`<button class="btn sm" data-dl="${t.n}:${i}:pdf">PDF</button>`}</div>`).join(""):`<span class="chip">Not uploaded yet</span>`})()}</td></tr>`).join("")}</tbody></table>
  <p class="note">${lbl[matTab]} will be linked here once the content is finalised, and will appear in the student view for each topic.</p></section>`};
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mt]");if(m){matTab=m.dataset.mt;render()}});
 
