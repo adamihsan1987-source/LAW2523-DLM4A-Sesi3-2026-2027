@@ -127,6 +127,7 @@ main{max-width:1100px;margin:-44px auto 0;padding:0 max(4vw,16px);position:relat
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}}
 .rc{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.wbx{border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0}.wbx.bad{background:#fde8e8;color:#8a1c1c}.wbx.or{background:#fff3e0;color:#7a4300}
 .rc.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
 .decks{display:grid;gap:10px;margin-top:6px}.deck{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 .deck img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}.deck b{display:block}.deck small{color:var(--mute)}
@@ -316,7 +317,7 @@ const MATS={1:{slaid:[
  {id:"1.4",t:"Sources of Law",n:9}]}};
 const deckImg=(t,d,i)=>`slides/t${t}/${d.id.split(".")[1]}-${String(i).padStart(2,"0")}.webp`,deckFile=(t,d,ext)=>`slides/t${t}/Topic_${d.id}.${ext}`;
 const RES=[["nota","Notes","Concise notes for each subtopic with key sections and cases.","#2346c4","var(--tint)"],["slaid","Slides","Lecture slides for revision.","#0a8f8a","light-dark(#e3f6f5,#132e2d)"],["video","Teaching videos","Animated videos with subtitles.","#d6336c","light-dark(#fde8ef,#33161f)"],["latihan","Exercises","MCQ, True/False and ILAC scenario questions.","#e2761b","var(--ortint)"]];
-const NAV={student:[["home","Home","home"],["topics","Topics","book"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["report","Report","chart"]]};
+const NAV={student:[["home","Home","home"],["topics","Topics","book"],["myatt","Attendance","users"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["report","Report","chart"]]};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)};
 let role=null,view="home",topicN=1,matTab="nota";
@@ -363,7 +364,7 @@ function render(){
  $("tabs").innerHTML=navHtml(false);const b=$("bnav");b.innerHTML=navHtml(true);b.style.gridTemplateColumns=`repeat(${NAV[role].length},minmax(0,1fr))`;
  const who=SO?`<span class="mute">LAW2523 · DLM 4A · Session 3 2026/2027</span>`:role==="lecturer"?`<span class="mute">Signed in as: <b class="lec">Lecturer</b></span><button class="btn sm" data-switch>${svg("swap",18)}Lock &amp; switch</button>`:`<span class="mute">Viewing as: <b>Student</b></span><button class="btn sm" data-switch>${svg("swap",18)}Switch user</button>`;
  $("app").innerHTML=`<div class="siapa">${who}</div>`+V[view]();
- if(view==="attendance")bindAtt();if(view==="report")bindReport();
+ if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();
 }
 const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small>${MATS[t.n]?`<span class="chip okc" style="margin-top:8px">Slides available</span>`:`<span class="chip or" style="margin-top:8px">Materials coming soon</span>`}</span></button>`;
 const V={};
@@ -394,6 +395,30 @@ V.topic=()=>{const t=TOPICS.find(x=>x.n===topicN)||TOPICS[0];return `<section cl
  <div><h3 style="font-size:18px;margin-bottom:8px">Learning materials</h3><div class="res">${RES.map(([k,l,d,c,bg])=>{const ds=(MATS[t.n]||{})[k];return `<div class="rc ${ds?"on":""}"><span class="ri" style="background:${bg};color:${c}">${svg(k)}</span><h3>${l}</h3><p>${d}</p>${ds?`<span class="chip okc" style="align-self:flex-start">${ds.length} deck${ds.length>1?"s":""} available</span>`:`<span class="chip or" style="align-self:flex-start">Coming soon</span>`}</div>`}).join("")}</div>
  ${(MATS[t.n]||{}).slaid?`<h3 style="font-size:18px;margin:18px 0 4px">Slides</h3><div class="decks">${deckList(t.n)}</div>`:""}</div></div>
  <div class="bar" style="margin-top:20px;justify-content:space-between">${t.n>1?`<button class="btn" data-topic="${t.n-1}">${svg("back",18)}Topic ${t.n-1}</button>`:"<span></span>"}${t.n<6?`<button class="btn pri" data-topic="${t.n+1}">Topic ${t.n+1} ›</button>`:""}</div></section>`};
+/* ---------- student attendance report (by matric number) ---------- */
+const SNAME={H:"Present",L:"Late",MC:"MC",SL:"Supporting letter",TH:"Absent"};
+function buildPub(){const ss=wkSessions().slice().sort((a,b)=>a.id.localeCompare(b.id));const out={updated:new Date().toISOString(),cls:S("cls"),session:S("session"),hours:H(),total:TOT(),
+ sessions:ss.map(x=>({id:x.id,week:x.week,meeting:x.meeting,date:x.date||planned(x.week,x.meeting),mode:x.mode||"F2F"})),students:{}};
+ roster.forEach(p=>{const k=normK(p.matrik);if(k)out.students[k]=ss.map(x=>x.rec?.[p.id]||"")});return out}
+let pub=null,pubErr="";
+async function loadPub(){if(db&&roster.length&&role==="student"){pub=buildPub();return}
+ try{const r=await fetch("data/attendance.json",{cache:"no-cache"});if(!r.ok)throw 0;pub=await r.json();pubErr=""}catch(e){pub=null;pubErr="The attendance report has not been published yet. Please check again later."}}
+function myHtml(){const k=normK(LS.get("law_myk",""));if(!k)return "";if(!pub)return `<p class="mute">${pubErr||"Loading..."}</p>`;
+ const a=pub.students[k];if(!a)return `<p class="mute">No record was found for <b>${esc(LS.get("law_myk",""))}</b>. Check the matric number (for example PDL-2503-001).</p>`;
+ const h=+pub.hours||2,lim=Math.round((+pub.total||48))/10,c={H:0,L:0,MC:0,SL:0,TH:0};let rec=0;a.forEach(v=>{if(c[v]!==undefined){c[v]++;rec++}});
+ const uH=c.TH*h,eH=(c.MC+c.SL)*h,lvl=x=>x>lim?"over":(x+h>lim?"warn":"ok"),uS=lvl(uH),eS=lvl(eH),pct=rec?Math.round((c.H+c.L)/rec*100):null;
+ const msg=uS==="over"||eS==="over"?`<div class="wbx bad"><b>Your absence has exceeded the 10% limit.</b> Please see your lecturer as soon as possible.</div>`:uS==="warn"||eS==="warn"?`<div class="wbx or"><b>Warning:</b> one more absence will take you over the 10% limit (${lim} hours).</div>`:"";
+ const fmtD=d=>{try{return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return d}};
+ return `<div class="facts"><div><b>${pct===null?"-":pct+"%"}</b><span>Attendance</span></div><div><b>${(c.H+c.L)*h}/${rec*h}</b><span>Hours attended so far</span></div><div><b>${uH} h</b><span>Absent without reason</span></div><div><b>${eH} h</b><span>MC / supporting letter</span></div></div>
+ <p class="mute" style="margin:10px 0 0">Limits: absence without reason up to ${lim} hours (10%) ${SL_[uS]} · absence with MC or a supporting letter up to ${lim} hours (10%) ${SL_[eS]} · ${pub.total} hours in total.</p>${msg}
+ <table class="stack" style="margin-top:14px"><thead><tr><th>Week</th><th>Class</th><th>Date</th><th>Mode</th><th>Status</th></tr></thead><tbody>
+ ${pub.sessions.map((x,i)=>{const v=a[i];return `<tr><td>Week ${x.week}</td><td>Meeting ${x.meeting}</td><td>${esc(fmtD(x.date))}</td><td>${esc(MODE[x.mode]||x.mode||"")}</td><td>${v?`<span class="chip ${v==="TH"?"bad":v==="H"||v==="L"?"okc":"or"}">${SNAME[v]}</span>`:"-"}</td></tr>`}).join("")}</tbody></table>
+ <p class="mute" style="font-size:13px;margin-top:10px">Updated ${esc(new Date(pub.updated).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}. Records appear after your lecturer updates the report.</p>`}
+V.myatt=()=>`<section class="card"><div class="ttl"><h2>My attendance</h2><span class="mute">${esc(S("cls"))} · ${esc(S("session"))}</span></div>
+ <form id="myF" class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px"><label for="myK" class="mute" style="width:100%">Matric number</label><input id="myK" value="${esc(LS.get("law_myk",""))}" placeholder="PDL-2503-001" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:180px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)"><button class="btn pri">Check</button></form>
+ <div id="myOut">${myHtml()}</div></section>`;
+function bindMy(){const f=$("myF");if(!f)return;f.onsubmit=e=>{e.preventDefault();LS.set("law_myk",$("myK").value.trim());$("myOut").innerHTML=myHtml()};
+ if(!pub)loadPub().then(()=>{const o=$("myOut");if(o)o.innerHTML=myHtml()})}
 V.exercises=()=>`<section class="card"><div class="ttl"><h2>Reinforcement exercises</h2><span class="mute">By topic</span></div><div class="tgrid">${TOPICS.map(t=>`<div class="tc" style="cursor:default"><span class="tno" style="background:${t.c};height:64px">${t.n}</span><span><b>${t.name}</b><small>MCQ · True/False · ILAC scenarios</small><span class="chip or" style="margin-top:8px">Coming soon</span></span></div>`).join("")}</div></section>`;
 
 /* ---------- lecturer: desk & materials ---------- */
@@ -680,8 +705,9 @@ V.report=()=>{startData();const ss=wkSessions(),h=H(),lim=LIM();
  const avg=st_.filter(([,x])=>x.pct!==null);const avgP=avg.length?Math.round(avg.reduce((a,[,x])=>a+x.pct,0)/avg.length):null;
  const metas=[];for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const s=findS(w,m);let pc=null;if(s&&roster.length){let a=0,n=0;roster.forEach(p=>{const v=s.rec?.[p.id];if(v){n++;if(v==="H"||v==="L")a++}});pc=n?Math.round(a/n*100):null}metas.push({w,m,s,pc,date:mDate(w,m)})}
  const cell=(p,mt)=>{const v=mt.s?.rec?.[p.id];return v?`<td class="g g${v}" title="W${mt.w} M${mt.m}">${MK[v]}</td>`:`<td class="g">${mt.s?"-":""}</td>`};
- return `<section class="card"><div class="ttl"><h2>Attendance report</h2><span class="acts2"><button class="btn pri" id="xDl">Download official Excel</button></span></div>
+ return `<section class="card"><div class="ttl"><h2>Attendance report</h2><span class="acts2"><button class="btn" id="xPub">Update student report</button><button class="btn pri" id="xDl">Download official Excel</button></span></div>
  <p class="mute" style="margin-top:0">${esc(S("course"))} · ${esc(S("cls"))} · ${esc(S("session"))} · ${h} hours per class, ${TOT()} hours in total</p>
+ <div id="pubBox" class="wbx or" hidden><b>Last step: put the file in the student app.</b> 1. Open the upload page below (sign in to GitHub if asked). 2. Drag in <b>attendance.json</b> from your Downloads folder. 3. Tap <b>Commit changes</b>. Students see the new records in about 2 minutes.<br><a class="btn sm" style="margin-top:8px" href="${GH_UP}" target="_blank" rel="noopener">Open GitHub upload page</a></div>
  <div class="facts f4"><div><b>${ss.length}/24</b><span>Meetings recorded</span></div><div><b>${avgP===null?"-":avgP+"%"}</b><span>Class attendance</span></div><div><b style="color:var(--bad)">${over.length}</b><span>Exceeded a limit</span></div><div><b style="color:var(--warn)">${warn.length}</b><span>One absence from a limit</span></div></div>
  <div class="rule"><b>Rule (Clause 4.3.4, Diploma Programme KPM Academic Regulations, 12th Edition 2021):</b> absence without reason may not exceed 10% of total class hours (${lim.toFixed(1)} of ${TOT()} hours, so at most ${Math.floor(lim/h)} classes). Absence with an MC or supporting letter has a separate 10% limit (${Math.floor(lim/h)} classes). Late counts as present. Beyond these limits the student must repeat the course and an F grade is recorded (Clause 4.3.4.3), and may be barred (Clause 4.4).</div>
  ${S("w1")?"":`<div class="msg">Set the Week 1 date in Semester setup below so the report shows the planned date of every class.</div>`}
@@ -717,7 +743,11 @@ function stuHtml(){const p=roster.find(x=>x.id===repStu);if(!p)return"";const x=
  <div class="facts f4"><div><b>${x.pct===null?"-":x.pct+"%"}</b><span>Attendance</span></div><div><b>${x.att} h</b><span>Hours attended</span></div><div><b>${x.uH} h</b><span>Without reason ${SL_[x.uS]}</span></div><div><b>${x.eH} h</b><span>MC / letter ${SL_[x.eS]}</span></div></div>
  <div class="scroll" style="max-height:50vh;overflow:auto;margin-top:12px"><table><thead><tr><th>Class</th><th>Date</th><th>Status</th><th>Check-in</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-stu]");if(b){repStu=b.dataset.stu;render()}if(e.target.id==="stuX"||e.target.id==="stuM"){repStu=null;render()}});
-function bindReport(){
+const GH_UP="https://github.com/adamihsan1987-source/LAW2523-DLM4A-Sesi3-2026-2027/upload/main/data";
+function bindReport(){const xp=$("xPub");if(xp)xp.onclick=async()=>{if(!roster.length)return toast("Add the student list first.");
+ const b=new Blob([JSON.stringify(buildPub())],{type:"application/json"});let dls=null;try{dls=await window.claude?.use?.("downloads")}catch(e){}
+ try{if(dls)await dls.save({filename:"attendance.json",data:b});else{const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="attendance.json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(e){if(e?.code==="declined")return;return toast("The file could not be saved.")}
+ const box=$("pubBox");if(box){box.hidden=false;box.scrollIntoView({block:"nearest"})}};
  const sv=$("eSave");if(sv)sv.onclick=async()=>{await saveSettings({session:$("eSes").value.trim(),course:$("eCou").value.trim(),cls:$("eCls").value.trim(),lecturer:$("eLec").value.trim(),w1:$("eW1").value,d1:+$("eD1").value,d2:+$("eD2").value,v1:$("eV1").value.trim(),v2:$("eV2").value.trim(),brk:+$("eBrk").value,time:$("eTm").value.trim(),hours:Math.min(4,Math.max(1,+$("eHrs").value||2)),bl:[...document.querySelectorAll(".eBl:checked")].map(x=>+x.value)});toast("Semester setup saved.");render()};
  const dl=$("xDl");if(dl)dl.onclick=()=>downloadXlsx();
 }
