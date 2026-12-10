@@ -309,7 +309,7 @@ function askPw(){return new Promise(res=>{
  const shuffle=()=>{const n=[..."0123456789"];for(let i=n.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[n[i],n[j]]=[n[j],n[i]]}
   pad.innerHTML=n.slice(0,9).map(d=>`<button type="button" data-d="${d}" aria-label="Digit">${d}</button>`).join("")+`<button type="button" class="fn" data-c="clr">Clear</button><button type="button" data-d="${n[9]}" aria-label="Digit">${n[9]}</button><button type="button" class="fn" data-c="del" aria-label="Delete">&#9003;</button>`};
  const check=async()=>{if(busy)return;busy=true;const t=v;
-  if(await sha(t)===PWH){unlocked=true;try{sessionStorage.setItem("law_pen",PWH)}catch(x){}done(true);return}
+  if(await sha(t)===PWH){unlocked=true;try{sessionStorage.setItem("law_pen",PWH)}catch(x){}try{localStorage.setItem("law_qk",await sha("law2523-qr|"+t))}catch(x){}done(true);return}
   tries++;v="";paint();dots.classList.remove("shake");void dots.offsetWidth;dots.classList.add("shake");
   er.textContent=tries>=5?"Too many attempts. Reload the page to try again.":"Wrong password. Attempt "+tries+" of 5.";shuffle();busy=false};
  const add=d=>{if(busy||tries>=5||v.length>=6)return;v+=d;paint();er.textContent="";if(v.length===6)check()};
@@ -506,18 +506,26 @@ function lib(src,glob){return libs[src]||(libs[src]=new Promise((ok,no)=>{if(win
 const QRLIB="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js",XLIB="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
 const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 let qrRun=null;
+/* QR codes come from a key made from the lecturer password, so any device that has unlocked Lecturer mode shows and checks the same codes */
+const QW=30000,qkGet=()=>{try{return localStorage.getItem("law_qk")}catch(e){return null}};
+async function needKey(){if(qkGet())return true;toast("Enter the lecturer password once on this device to use QR check-in.");await askPw();return !!qkGet()}
+let hk=null,hkFor="";const hcache=new Map();
+async function qcode(id,win){const key=qkGet();if(!key)return "";if(hkFor!==key){hk=await crypto.subtle.importKey("raw",new Uint8Array(key.match(/../g).map(h=>parseInt(h,16))),{name:"HMAC",hash:"SHA-256"},false,["sign"]);hkFor=key;hcache.clear()}
+ const ck=id+"|"+win;if(hcache.has(ck))return hcache.get(ck);const b=new Uint8Array(await crypto.subtle.sign("HMAC",hk,new TextEncoder().encode("law2523|"+ck)));
+ const c=String(((b[0]<<24>>>0)+(b[1]<<16)+(b[2]<<8)+b[3])%9000+1000);hcache.set(ck,c);return c}
 async function startQr(){
+ if(!(await needKey()))return;
  const id=sidOf(st.w,st.m),w=st.w,m=st.m;let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker. Check the internet connection.")}
  const qr=Q(0,"M");qr.addData(settings.formUrl);qr.make();
  const o=$("qrov");o.classList.remove("reg");o.hidden=false;$("qrWk").textContent=`Week ${w} · Meeting ${m}`;$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
- const log={codes:[...((qrLogs[id]||{}).codes||[])]};let end=Date.now()+(+settings.mins||10)*60000,last="",tick=0;
- const newCode=()=>{let c;do{c=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000)}while(c===last);last=c;$("qrCode").textContent=c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m});tick=Date.now()};
+ const log={codes:[...((qrLogs[id]||{}).codes||[])]};let end=Date.now()+(+settings.mins||10)*60000,curW=-1,tick=0;
+ const newCode=async()=>{const wn=Math.floor(Date.now()/QW);if(wn===curW)return;curW=wn;tick=wn*QW;const c=await qcode(id,wn);$("qrCode").textContent=c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m})};
  const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen and import the Forms results.";clearInterval(qrRun);qrRun=null;return}
-  if(now-tick>=30000)newCode();$("qrBar").style.width=Math.max(0,100-(now-tick)/300)+"%";const s=Math.ceil((end-now)/1000);$("qrLeft").textContent=`Check-in closes in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+  if(Math.floor(now/QW)!==curW)newCode();$("qrBar").style.width=Math.max(0,100-(now-tick)/300)+"%";const s=Math.ceil((end-now)/1000);$("qrLeft").textContent=`Check-in closes in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
  $("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type the code shown here. The code changes every 30 seconds.";
- $("qrExt").onclick=()=>{end=Math.max(end,Date.now())+120000;if(!qrRun){newCode();qrRun=setInterval(loop,250)}toast("Check-in extended by 2 minutes.")};
+ $("qrExt").onclick=()=>{end=Math.max(end,Date.now())+120000;if(!qrRun){curW=-1;newCode();qrRun=setInterval(loop,250)}toast("Check-in extended by 2 minutes.")};
  $("qrClose").onclick=closeQr;
- clearInterval(qrRun);newCode();qrRun=setInterval(loop,250);loop();
+ clearInterval(qrRun);curW=-1;await newCode();qrRun=setInterval(loop,250);loop();
 }
 function closeQr(){clearInterval(qrRun);qrRun=null;$("qrov").hidden=true;render()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("qrov").hidden)closeQr()});
@@ -525,7 +533,8 @@ const parseT=v=>{if(v instanceof Date)return v.getTime();if(typeof v==="number")
 const inWin=(t,x)=>{for(let k=-14;k<=14;k++){const tt=t+k*36e5;if(tt>=x.t-60000&&tt<=x.t+180000)return true}return false};
 async function importForms(file){
  const id=sidOf(st.w,st.m),codes=(qrLogs[id]||{}).codes||[];
- if(!codes.length)return toast("No QR codes were shown for this meeting yet. Start QR check-in first.");
+ if(!(await needKey()))return;
+ const keyOk=async(code,t)=>{if(isNaN(t))return false;for(let k=-14;k<=14;k++){const wn=Math.floor((t+k*36e5)/QW);for(let j=-2;j<=6;j++)if(await qcode(id,wn-j)===code)return true}return false};
  let X;try{X=await lib(XLIB,"XLSX")}catch(e){return toast("Could not load the Excel reader. Check the internet connection.")}
  let rows;try{const wb=X.read(await file.arrayBuffer(),{type:"array",cellDates:true});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""})}catch(e){return toast("This file could not be read. Download the results as .xlsx and try again.")}
  if(!rows.length)return toast("The file has no responses.");
@@ -535,8 +544,8 @@ async function importForms(file){
  const byE=new Map(roster.filter(p=>p.email).map(p=>[p.email.toLowerCase(),p]));
  let hit=0,other=0;const rev=[],seen=new Set();
  for(const r of rows){const code=String(r[kC]).replace(/\D/g,""),em=String(r[kE]).trim().toLowerCase(),nm=String(r[kN]||em);
-  const xs=codes.filter(x=>x.c===code);if(!xs.length){other++;continue}
-  const t=kT?parseT(r[kT]):NaN,timeOk=isNaN(t)?null:xs.some(x=>inWin(t,x));
+  const t=kT?parseT(r[kT]):NaN,xs=codes.filter(x=>x.c===code);
+  let timeOk;if(code.length===4&&await keyOk(code,t))timeOk=true;else if(xs.length)timeOk=isNaN(t)?null:xs.some(x=>inWin(t,x));else{other++;continue}
   const p=byE.get(em);
   if(!p){rev.push(em?{t:`${nm} (${em}) checked in but is not in the student list.`,add:{name:nm,email:em},row:true}:{t:`${nm} checked in without an email.`});continue}
   if(seen.has(p.id))continue;
