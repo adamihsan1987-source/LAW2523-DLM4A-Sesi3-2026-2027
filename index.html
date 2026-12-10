@@ -355,8 +355,7 @@ function askPw(){return new Promise(res=>{
 
 /* ---------- role & routing ---------- */
 async function choose(r){
- if(r==="lecturer"&&window.LAW_LECTURER_URL){unlocked=false;if(!(await askPw()))return;unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}
-  const qk=qkGet();toast("Opening the lecturer app in Claude...");setTimeout(()=>{location.href=window.LAW_LECTURER_URL+(qk?"#lk="+qk:"")},400);return}
+ if(r==="lecturer"&&window.LAW_LECTURER_URL){toast("Opening the lecturer app in Claude. Enter the password there.");setTimeout(()=>{location.href=window.LAW_LECTURER_URL+"#lecturer"},400);return}
  if(r==="lecturer"){
   if(!unlocked&&!(await askPw()))return;
   const ok=await canTeach();if(ok===false){toast("Lecturer mode is only available to the app owner and editors.");return}
@@ -873,7 +872,7 @@ const QKH="a6cfc5f3ff2a33f7590154d5d160de7735d6b7dac4e4b092eb46493432dbb039";
 const lk=(location.hash.match(/^#lk=([0-9a-f]{64})$/)||[])[1];
 if(lk){history.replaceState(null,"","#");sha(lk).then(v=>{if(v!==QKH)return;unlocked=true;try{sessionStorage.setItem("law_pen",PWH);localStorage.setItem("law_qk",lk)}catch(e){}store.del("law_role");role="lecturer";$("pilih").hidden=true;go("desk")})}
 const h=lk?"":location.hash.slice(1);
-if(lk){}else if(SO||store.get("law_role")==="student"){role="student";$("pilih").hidden=true;
+if(lk){}else if(h==="lecturer"&&!SO&&!window.LAW_LECTURER_URL){history.replaceState(null,"","#");store.del("law_role");setTimeout(()=>choose("lecturer"),300)}else if(SO||store.get("law_role")==="student"){role="student";$("pilih").hidden=true;
  if(/^topic-[1-6]$/.test(h))go("topic",+h.split("-")[1]);else if(NAV.student.some(x=>x[0]===h)||h==="sow")go(h);else go("home");}
 else if(unlocked){role="lecturer";$("pilih").hidden=true;go(NAV.lecturer.some(x=>x[0]===h)?h:"desk")}
 }
