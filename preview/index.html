@@ -582,16 +582,24 @@ async function importForms(file){
  const kE=K(/e-?mail/i),kT=K(/completion time/i)||K(/start time/i)||K(/time/i),kC=K(/code|kod/i),kN=K(/^name$/i)||K(/name|nama/i);
  if(!kE||!kC)return toast("Columns for Email and Session code were not found in this file.");
  const byE=new Map(roster.filter(p=>p.email).map(p=>[p.email.toLowerCase(),p]));
- let hit=0,other=0;const rev=[],seen=new Set();
+ /* students with no email yet: link them by the name on their Microsoft account (a unique match only) */
+ const toks=v=>String(v||"").toUpperCase().replace(/[^A-Z\s]/g," ").split(/\s+/).filter(w=>w&&!["BIN","BINTI","BT","B","A","L","AP"].includes(w));
+ const linked=[];let list=null;
+ for(const r of rows){const em=String(r[kE]).trim().toLowerCase();if(!em||byE.has(em))continue;const ft=toks(r[kN]);if(!ft.length)continue;
+  const c=roster.filter(p=>!p.email&&![...byE.values()].includes(p)&&ft.every(w=>toks(p.name).includes(w)));
+  if(c.length===1){list=list||roster.map(x=>({...x}));const q=list.find(x=>x.id===c[0].id);q.email=em;byE.set(em,q);linked.push(`${q.name} → ${em}`)}}
+ if(list){await saveRoster(list);list.forEach(q=>{const o=roster.find(x=>x.id===q.id);if(o)o.email=q.email})}
+ let hit=0,other=0;const rev=[],seen=new Set(),wrong=[];
  for(const r of rows){const code=String(r[kC]).replace(/\D/g,""),em=String(r[kE]).trim().toLowerCase(),nm=String(r[kN]||em);
   const t=kT?parseT(r[kT]):NaN,xs=codes.filter(x=>x.c===code);
-  let timeOk;if(code.length===4&&await keyOk(code,t))timeOk=true;else if(xs.length)timeOk=isNaN(t)?null:xs.some(x=>inWin(t,x));else{other++;continue}
+  let timeOk;if(code.length===4&&await keyOk(code,t))timeOk=true;else if(xs.length)timeOk=isNaN(t)?null:xs.some(x=>inWin(t,x));else{other++;wrong.push(`${(byE.get(em)||{}).name||nm}: entered code ${code||"(blank)"} at ${isNaN(t)?"?":hm(t)}, which was not a code shown for this meeting. Mark manually if they were in class.`);continue}
   const p=byE.get(em);
   if(!p){rev.push(em?{t:`${nm} (${em}) checked in but is not in the student list.`,add:{name:nm,email:em},row:true}:{t:`${nm} checked in without an email.`});continue}
   if(seen.has(p.id))continue;
   if(timeOk===false){rev.push(`${p.name}: code ${code} was entered at ${hm(t)}, outside the time it was shown. Check before marking present.`);continue}
   seen.add(p.id);if(!["MC","SL","L"].includes(st.rec[p.id]))st.rec[p.id]="H";st.via[p.id]={t:"QR "+(isNaN(t)?"":hm(t)),ok:true};hit++}
  let abs=0;roster.forEach(p=>{if(!st.rec[p.id]){st.rec[p.id]="TH";abs++}});
+ rev.unshift(...wrong);if(linked.length)rev.push(`Linked ${linked.length} college email(s) to the student list by name: ${linked.join("; ")}.`);
  const noEmail=roster.filter(p=>!p.email).length;if(noEmail)rev.push(`${noEmail} student(s) in the list have no college email, so they cannot be matched by QR.`);
  st.review=rev;st.dirty=true;render();
  toast(`${hit} checked in by QR, ${abs} marked absent${rev.length?`, ${rev.length} to review`:""}. Check, then tap Save.`);
