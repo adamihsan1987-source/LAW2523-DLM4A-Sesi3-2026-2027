@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LAW2523">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.LAW_STUDENT_ONLY=true</script>
+<script>window.LAW_LECTURER_URL="https://claude.ai/artifact/MQgmydNiMuvCoF5mZCpQVq"</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -345,6 +345,8 @@ function askPw(){return new Promise(res=>{
 
 /* ---------- role & routing ---------- */
 async function choose(r){
+ if(r==="lecturer"&&window.LAW_LECTURER_URL){unlocked=false;if(!(await askPw()))return;unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}
+  toast("Opening the lecturer app in Claude...");setTimeout(()=>{location.href=window.LAW_LECTURER_URL},400);return}
  if(r==="lecturer"){
   if(!unlocked&&!(await askPw()))return;
   const ok=await canTeach();if(ok===false){toast("Lecturer mode is only available to the app owner and editors.");return}
