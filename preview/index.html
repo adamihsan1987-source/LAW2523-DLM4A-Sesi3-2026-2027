@@ -344,6 +344,8 @@ function askPw(){return new Promise(res=>{
 
 /* ---------- role & routing ---------- */
 async function choose(r){
+ if(r==="lecturer"&&window.LAW_LECTURER_URL){unlocked=false;if(!(await askPw()))return;unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}
+  toast("Opening the lecturer app in Claude...");setTimeout(()=>{location.href=window.LAW_LECTURER_URL},400);return}
  if(r==="lecturer"){
   if(!unlocked&&!(await askPw()))return;
   const ok=await canTeach();if(ok===false){toast("Lecturer mode is only available to the app owner and editors.");return}
