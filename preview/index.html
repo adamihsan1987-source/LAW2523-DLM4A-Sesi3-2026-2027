@@ -128,6 +128,9 @@ main{max-width:1100px;margin:-44px auto 0;padding:0 max(4vw,16px);position:relat
 @media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}}
 .rc{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .wbx{border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0}.wbx.bad{background:#fde8e8;color:#8a1c1c}.wbx.or{background:#fff3e0;color:#7a4300}
+.sinfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.sic{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.sih{display:flex;gap:10px;align-items:flex-start}.sih b{display:block;line-height:1.3}.sih small{color:var(--mute)}.sino{flex:none;width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:14px}
+.sid{display:grid;gap:4px;font-size:14px}.sid i{font-style:normal;color:var(--mute);display:inline-block;min-width:62px}.sia{display:flex;gap:8px;flex-wrap:wrap}.btn.wa{background:#25d366;border-color:#25d366;color:#fff}
 .rc.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
 .decks{display:grid;gap:10px;margin-top:6px}.deck{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
 .deck img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}.deck b{display:block}.deck small{color:var(--mute)}
@@ -314,7 +317,7 @@ const TOPICS=[
  {n:5,name:"Consumer Protections",c:"#d6336c",d:"Consumer Protection Act 1999: consumer rights, guarantees and how to claim when goods or services are faulty.",subs:["4.6 Consumer Protection under Consumer Protection Act 1999"],wk:"Weeks 8-10 (SOW 4.6)"},
  {n:6,name:"Law of Agency",c:"#1d8fd6",d:"The principal and agent relationship: creation of agency, duties, authority, liability to third parties and termination.",subs:["5.1 Introduction to law of agency","5.2 Creation of agency","5.3 The authority of an agent","5.4 Duties of an agent and a principal","5.5 Categories of principal and the effects of the contract made by agent","5.6 Termination of an agency contract"],wk:"Weeks 11-12"}
 ];
-const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',desk:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11l2 2 4-4"/>',nota:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7"/>',slaid:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4 M8 20h8"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/>',latihan:'<path d="M4 12l5 5L20 6"/>',swap:'<path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/>',back:'<path d="M15 18l-6-6 6-6"/>'};
+const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',desk:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',idc:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.6-1.6 1.9-2.5 3.5-2.5s2.9.9 3.5 2.5M14 10h4M14 13.5h3"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11l2 2 4-4"/>',nota:'<path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7"/>',slaid:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4 M8 20h8"/>',video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/>',latihan:'<path d="M4 12l5 5L20 6"/>',swap:'<path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/>',back:'<path d="M15 18l-6-6 6-6"/>'};
 const svg=(n,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${s?` style="width:${s}px;height:${s}px;flex:none"`:""}>${IC[n]}</svg>`;
 const MATS={1:{slaid:[
  {id:"1.1",t:"Introduction to the Malaysian Legal System",n:10},
@@ -326,7 +329,7 @@ const MATS={1:{slaid:[
 const vidSrc=(t,v,ext)=>`videos/t${t}/${v.id.split(".")[1]}.${ext}`;
 const deckImg=(t,d,i)=>`slides/t${t}/${d.id.split(".")[1]}-${String(i).padStart(2,"0")}.webp`,deckFile=(t,d,ext)=>`slides/t${t}/Topic_${d.id}.${ext}`;
 const RES=[["nota","Notes","Concise notes for each subtopic with key sections and cases.","#2346c4","var(--tint)"],["slaid","Slides","Lecture slides for revision.","#0a8f8a","light-dark(#e3f6f5,#132e2d)"],["video","Teaching videos","Animated videos with subtitles.","#d6336c","light-dark(#fde8ef,#33161f)"],["latihan","Exercises","MCQ, True/False and ILAC scenario questions.","#e2761b","var(--ortint)"]];
-const NAV={student:[["home","Home","home"],["topics","Topics","book"],["myatt","Attendance","users"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["report","Report","chart"]]};
+const NAV={student:[["home","Home","home"],["topics","Topics","book"],["myatt","Attendance","users"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["info","Students","idc"],["report","Report","chart"]]};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)};
 let role=null,view="home",topicN=1,matTab="nota";
@@ -372,7 +375,7 @@ function render(){
  $("tabs").innerHTML=navHtml(false);const b=$("bnav");b.innerHTML=navHtml(true);b.style.gridTemplateColumns=`repeat(${NAV[role].length},minmax(0,1fr))`;
  const who=SO?`<span class="mute">LAW2523 · DLM 4A · Session 3 2026/2027</span>`:role==="lecturer"?`<span class="mute">Signed in as: <b class="lec">Lecturer</b></span><button class="btn sm" data-switch>${svg("swap",18)}Lock &amp; switch</button>`:`<span class="mute">Viewing as: <b>Student</b></span><button class="btn sm" data-switch>${svg("swap",18)}Switch user</button>`;
  $("app").innerHTML=`<div class="siapa">${who}</div>`+V[view]();
- if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();
+ if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();if(view==="info")bindInfo();
 }
 const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small>${MATS[t.n]?`<span class="chip okc" style="margin-top:8px">${[MATS[t.n].slaid&&"Slides",MATS[t.n].video&&"Videos"].filter(Boolean).join(" & ")} available</span>`:`<span class="chip or" style="margin-top:8px">Materials coming soon</span>`}</span></button>`;
 const V={};
@@ -407,6 +410,20 @@ V.topic=()=>{const t=TOPICS.find(x=>x.n===topicN)||TOPICS[0];return `<section cl
  ${(MATS[t.n]||{}).video?`<h3 style="font-size:18px;margin:18px 0 4px">Teaching videos</h3><div class="decks">${vidList(t.n)}</div>`:""}
  ${(MATS[t.n]||{}).slaid?`<h3 style="font-size:18px;margin:18px 0 4px">Slides</h3><div class="decks">${deckList(t.n)}</div>`:""}</div></div>
  <div class="bar" style="margin-top:20px;justify-content:space-between">${t.n>1?`<button class="btn" data-topic="${t.n-1}">${svg("back",18)}Topic ${t.n-1}</button>`:"<span></span>"}${t.n<6?`<button class="btn pri" data-topic="${t.n+1}">Topic ${t.n+1} ›</button>`:""}</div></section>`};
+/* ---------- student info (lecturer only) ---------- */
+const msisdn=v=>{let d=String(v||"").replace(/\D/g,"");if(!d)return"";if(d.startsWith("0"))d="6"+d;else if(!d.startsWith("6"))d="60"+d;return d};
+const fmtPh=v=>{const d=String(v||"").replace(/\D/g,"");return d.length>=10?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,"$1-$2 $3"):String(v||"")};
+let infoQ="";
+V.info=()=>{startData();const q=infoQ.toLowerCase(),list=roster.filter(p=>!q||[p.name,p.matrik,p.hostel,p.room,p.phone].join(" ").toLowerCase().includes(q));
+ const noPh=roster.filter(p=>!p.phone).length;
+ return `<section class="card"><div class="ttl"><h2>Student info</h2><span class="mute">${esc(S("cls"))} · ${roster.length} students</span></div>
+ <div class="bar" style="margin-bottom:12px"><input id="infoQ" value="${esc(infoQ)}" placeholder="Search name, matric no., hostel or room" autocomplete="off" style="flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)"></div>
+ ${noPh?`<p class="mute" style="margin-top:0">${noPh} student(s) have no phone number. Import the class list file that has the No_Telefon column (Attendance, Import student list).</p>`:""}
+ <div class="sinfo">${list.map(p=>{const m=msisdn(p.phone),fn=String(p.name||"").split(" ")[0].toLowerCase().replace(/^./,c=>c.toUpperCase());const wa=m?`https://wa.me/${m}?text=${encodeURIComponent(`Assalamualaikum ${fn}, ini Encik Adam (LAW2523 Business Law). `)}`:"";
+  return `<div class="sic"><div class="sih"><span class="sino">${p.no||""}</span><span style="min-width:0"><b>${esc(p.name)}</b>${p.note?` <span class="chip or">${esc(p.note)}</span>`:""}<small>${esc(p.matrik||"-")}</small></span></div>
+  <div class="sid"><span><i>Hostel</i>${esc(p.hostel||"-")}${p.room?` · ${esc(p.room)}`:""}</span><span><i>Phone</i>${p.phone?esc(fmtPh(p.phone)):"-"}</span><span><i>Email</i>${p.email?esc(p.email):"Not registered"}</span></div>
+  <div class="sia">${m?`<a class="btn sm wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:+${m}">Call</a>`:""}${p.email?`<a class="btn sm" href="mailto:${esc(p.email)}">Email</a>`:""}</div></div>`}).join("")||`<p class="mute">No student matches "${esc(infoQ)}".</p>`}</div></section>`};
+function bindInfo(){const i=$("infoQ");if(!i)return;i.oninput=()=>{infoQ=i.value;const pos=i.selectionStart;render();const j=$("infoQ");if(j){j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}}}}
 /* ---------- student attendance report (by matric number) ---------- */
 const SNAME={H:"Present",L:"Late",MC:"MC",SL:"Supporting letter",TH:"Absent"};
 function buildPub(){const ss=wkSessions().slice().sort((a,b)=>a.id.localeCompare(b.id));const out={updated:new Date().toISOString(),cls:S("cls"),session:S("session"),hours:H(),total:TOT(),
@@ -660,9 +677,9 @@ async function importRoster(file){
  const rows=X.utils.sheet_to_json(ws,{range:hr,defval:""}).filter(r=>Object.values(r).some(v=>String(v).trim()));
  if(!rows.length)return toast("The file has no rows.");
  const keys=Object.keys(rows[0]),K=re=>keys.find(k=>re.test(k.trim()));
- const kE=K(/e-?mail|emel/i),kN=K(/^(full )?name$|^nama/i)||K(/name|nama/i),kM=K(/matri|no[\s._-]*pelajar|student[\s_]*id|id[\s_]*pelajar|no[\s._-]*id/i),kB=K(/^bil|^no\.?$/i),kC=K(/catatan|note|remark/i),kL=K(/^kelas|^class/i);
+ const kE=K(/e-?mail|emel/i),kN=K(/^(full )?name$|^nama/i)||K(/name|nama/i),kM=K(/matri|no[\s._-]*pelajar|student[\s_]*id|id[\s_]*pelajar|no[\s._-]*id/i),kB=K(/^bil|^no\.?$/i),kC=K(/catatan|note|remark/i),kL=K(/^kelas|^class/i),kT=K(/telefon|phone|tel\b|hp|mobile/i),kH=K(/asrama|hostel/i),kR=K(/bilik|room/i);
  if(!kN||(!kE&&!kM))return toast("Columns for Name and Email or Matric no. were not found.");
- const latest=new Map();rows.forEach((r,i)=>{const em=String(kE?r[kE]:"").trim().toLowerCase(),m=String(kM?r[kM]:"").trim().toUpperCase(),n=String(r[kN]).trim().replace(/\s+/g," ");if(!n)return;const cat=String(kC?r[kC]:"").trim(),kel=String(kL?r[kL]:"").trim();latest.set(em||("m:"+normK(m)),{name:n,email:em,matrik:m,no:kB&&!kE?(+r[kB]||i+1):undefined,note:cat?(/^ulang/i.test(cat)?`Repeat${kel?" ("+kel+")":""}`:cat):undefined})});
+ const latest=new Map();rows.forEach((r,i)=>{const em=String(kE?r[kE]:"").trim().toLowerCase(),m=String(kM?r[kM]:"").trim().toUpperCase(),n=String(r[kN]).trim().replace(/\s+/g," ");if(!n)return;const cat=String(kC?r[kC]:"").trim(),kel=String(kL?r[kL]:"").trim();latest.set(em||("m:"+normK(m)),{name:n,email:em,matrik:m,no:kB&&!kE?(+r[kB]||i+1):undefined,note:cat?(/^ulang/i.test(cat)?`Repeat${kel?" ("+kel+")":""}`:cat):undefined,phone:kT?String(r[kT]||"").trim():undefined,hostel:kH?String(r[kH]||"").trim():undefined,room:kR?String(r[kR]||"").trim():undefined})});
  buildImport([...latest.values()],rows.length,file.name,!!kE);
 }
 function buildImport(list,total,fname,hasEmail){
@@ -673,7 +690,7 @@ function buildImport(list,total,fname,hasEmail){
   if(hasEmail){if(!x.email)x.flags.push("no email");else if(!/@bpenawar\.kpm\.edu\.my$/.test(x.email))x.flags.push("not a college email");}
   const ex=roster.find(p=>(x.email&&p.email===x.email)||(k&&normK(p.matrik)===k));
   if(!ex&&x.email&&roster.some(p=>p.matrik&&!p.email))x.flags.push("matric no. not found in the class list, check for a typo");
-  x.ex=ex?ex.id:null;x.status=!ex?"new":((!x.email||ex.email===x.email)&&(!x.name||ex.name===x.name||ex.email)&&(!k||normK(ex.matrik)===k)&&(x.no===undefined||ex.no===x.no)&&(!x.note||ex.note===x.note))?"same":"update"});
+  x.ex=ex?ex.id:null;x.status=!ex?"new":((!x.email||ex.email===x.email)&&(!x.name||ex.name===x.name||ex.email)&&(!k||normK(ex.matrik)===k)&&(x.no===undefined||ex.no===x.no)&&(!x.note||ex.note===x.note)&&(!x.phone||ex.phone===x.phone)&&(!x.hostel||ex.hostel===x.hostel)&&(!x.room||ex.room===x.room))?"same":"update"});
  imp={list,dups,file:fname};render();
  const box=$("impBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
 }
@@ -685,7 +702,7 @@ function impHtml(){if(imp.pick)return `<div class="impbox" id="impBox"><h3 style
  <div class="bar" style="margin-top:12px"><button class="btn pri" id="impOk">Confirm and add ${c.new+c.update} student(s)</button><button class="btn" id="impNo">Cancel</button></div>
  <p class="note">When a student registered more than once, only the latest submission is used. Students already in the list are matched by email or matric no., so nobody is added twice.</p></div>`}
 async function commitImport(){if(!imp)return;const next=roster.map(p=>({...p}));let n=0,u=0;
- imp.list.forEach(x=>{if(x.status==="same")return;if(x.ex){const p=next.find(q=>q.id===x.ex);if(p){if(!p.name||!x.email||p.email)p.name=x.name||p.name;if(!x.email&&x.matrik)p.matrik=x.matrik;else p.matrik=p.matrik||x.matrik;p.email=x.email||p.email;if(x.no!==undefined)p.no=x.no;if(x.note)p.note=x.note;u++}}else{next.push({id:Math.random().toString(36).slice(2,9),name:x.name,matrik:x.matrik,email:x.email,...(x.no!==undefined?{no:x.no}:{}),...(x.note?{note:x.note}:{})});n++}});
+ imp.list.forEach(x=>{if(x.status==="same")return;if(x.ex){const p=next.find(q=>q.id===x.ex);if(p){if(!p.name||!x.email||p.email)p.name=x.name||p.name;if(!x.email&&x.matrik)p.matrik=x.matrik;else p.matrik=p.matrik||x.matrik;p.email=x.email||p.email;if(x.no!==undefined)p.no=x.no;if(x.note)p.note=x.note;["phone","hostel","room"].forEach(f=>{if(x[f])p[f]=x[f]});u++}}else{next.push({id:Math.random().toString(36).slice(2,9),name:x.name,matrik:x.matrik,email:x.email,...(x.no!==undefined?{no:x.no}:{}),...(x.note?{note:x.note}:{}),...(x.phone?{phone:x.phone}:{}),...(x.hostel?{hostel:x.hostel}:{}),...(x.room?{room:x.room}:{})});n++}});
  imp=null;await saveRoster(next.sort(ord));toast(`${n} added, ${u} updated.`);render()}
 async function showReg(){let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker.")}
  const qr=Q(0,"M");qr.addData(settings.regUrl);qr.make();const o=$("qrov");o.hidden=false;o.classList.add("reg");
