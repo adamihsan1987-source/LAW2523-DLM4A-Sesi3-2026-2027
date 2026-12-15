@@ -227,6 +227,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .regbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--tint);border-radius:14px;padding:14px;margin-bottom:12px}.regbox .acts2{display:flex;gap:8px;flex-wrap:wrap}
 .cls{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;margin:0 0 12px}
 .calnote{font-size:14px}
+.chg{background:var(--tint);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}.chg ul{margin:6px 0 0;padding-left:20px}.chg li{margin:3px 0}.chg .k{font-weight:700}
 .clsrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.clsrow .lbl{font-size:13px;color:var(--mute);font-weight:700}
 .clsrow.chk{cursor:pointer}.clsrow.chk input{width:20px;height:20px}
 .seg{display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);padding:4px;border-radius:12px}
@@ -469,24 +470,36 @@ V.materials=()=>{const lbl={nota:"Notes",slaid:"Slides",video:"Teaching videos"}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mt]");if(m){matTab=m.dataset.mt;render()}});
 
 /* ---------- storage: shared db, else this browser ---------- */
-let db=null,user=null,roster=[],sessions=[],settings={formUrl:"https://forms.cloud.microsoft/r/kapssqHF0H",regUrl:"https://forms.cloud.microsoft/r/nLi6Mr7txR",mins:10},qrLogs={},started=false,modeNote="Checking data storage...";
+let db=null,user=null,roster=[],sessions=[],settings={formUrl:"https://forms.cloud.microsoft/r/kapssqHF0H",regUrl:"https://forms.cloud.microsoft/r/nLi6Mr7txR",mins:10},qrLogs={},changes=[],started=false,modeNote="Checking data storage...";
 const ready=(async()=>{try{[db,user]=await Promise.all([window.claude?.use?.("db")??null,window.claude?.use?.("user")??null])}catch(e){db=null}})();
 async function canTeach(){await ready;if(!user)return null;try{const r=await user.canEdit();return r===null?null:!!r}catch(e){return null}}
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rer=()=>{if(role!=="lecturer"||!(view==="attendance"||view==="desk"||view==="report"||view==="schedule"))return;const a=document.activeElement;if(a&&$("app").contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=="file"){rer.p=true;a.addEventListener("blur",()=>{if(rer.p){rer.p=false;rer()}},{once:true});return}render()};
 async function startData(){
  if(started)return;started=true;await ready;
- if(!db){roster=LS.get("law_roster",[]);sessions=LS.get("law_sess",[]);settings={...settings,...LS.get("law_set",{})};qrLogs=LS.get("law_qr",{});modeNote="Phone mode: student list and attendance are saved on this device only. Use the same phone for every class, and download the Excel report regularly as a backup.";rer();return}
+ if(!db){roster=LS.get("law_roster",[]);sessions=LS.get("law_sess",[]);settings={...settings,...LS.get("law_set",{})};qrLogs=LS.get("law_qr",{});changes=LS.get("law_chg",[]);modeNote="Phone mode: student list and attendance are saved on this device only. Use the same phone for every class, and download the Excel report regularly as a backup.";rer();return}
  modeNote="Attendance data is saved in the app's storage and can be opened from other devices. Only the owner and editors can see it.";
  const timer=setTimeout(()=>{modeNote="Data storage cannot be reached yet. The data shown may not be up to date.";rer()},10000);
  db.doc("kelas/dlm4a").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);roster=(s.exists&&Array.isArray(s.data().students))?s.data().students.map(x=>({...x})).sort(ord):[];rer()},()=>clearTimeout(timer));
+ db.doc("kelas/changes").onSnapshot(s=>{changes=(s.exists&&Array.isArray(s.data().items))?s.data().items.map(x=>({...x})):[];rer()},()=>{});
  db.doc("kelas/settings").onSnapshot(s=>{if(s.exists)settings={...settings,...s.data()};rer()},()=>{});
  db.collection("kelas").onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith("qr-"))o[d.id.slice(3)]=d.data()});qrLogs=o;rer()},()=>{});
  db.collection("kehadiran").onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()}));rer()},()=>{});
 }
 async function saveSettings(o){settings={...settings,...o};if(db){try{await db.doc("kelas/settings").set(JSON.parse(JSON.stringify(settings)))}catch(e){toast("Could not save settings.")}}else LS.set("law_set",settings)}
 async function saveQr(id,log){qrLogs[id]=log;if(db){try{await db.doc("kelas/qr-"+id).set(log)}catch(e){}}else LS.set("law_qr",qrLogs)}
-async function saveRoster(list){roster=list;if(db){try{await db.doc("kelas/dlm4a").set({students:list})}catch(e){toast("Could not save the student list.")}}else LS.set("law_roster",list)}
+/* class list changes: every student removed from or added to the list is recorded under the teaching week it happened, for the lecturer's records */
+const CHG_OUT=["Withdrew from studies","Transferred to another class","Other reason"],CHG_IN=["Late registration","Transferred in from another class","Added to the list"];
+function weekOf(d){const ws=CAL.filter(r=>/^W\d+$/.test(r[0]));if(d<ws[0][1])return 1;let w=1;ws.forEach(r=>{if(d>=r[1])w=+r[0].slice(1)});return w}
+async function saveChanges(list){changes=list;if(db){try{await db.doc("kelas/changes").set({items:list})}catch(e){toast("Could not save the class list change.")}}else LS.set("law_chg",list)}
+async function saveRoster(list,why){const before=roster,ids=new Set(list.map(p=>p.id)),old=new Set(before.map(p=>p.id)),d=todayISO();
+ const add=[];before.filter(p=>!ids.has(p.id)).forEach(p=>add.push({id:Math.random().toString(36).slice(2,9),type:"out",reason:why?.reason||"Removed from the list",week:why?.week||weekOf(d),date:d,name:p.name,matrik:p.matrik||"",note:why?.note||""}));
+ if(before.length)list.filter(p=>!old.has(p.id)).forEach(p=>add.push({id:Math.random().toString(36).slice(2,9),type:"in",reason:"Added to the list",week:weekOf(d),date:d,name:p.name,matrik:p.matrik||"",note:""}));
+ roster=list;if(db){try{await db.doc("kelas/dlm4a").set({students:list})}catch(e){toast("Could not save the student list.");return}}else LS.set("law_roster",list);
+ if(add.length)await saveChanges([...changes,...add])}
+const chgW=w=>changes.filter(c=>+c.week===w).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+const chgLine=c=>`<li><span class="k">${esc(c.name)}</span>${c.matrik?` (${esc(c.matrik)})`:""}: <span class="chip ${c.type==="in"?"okc":"or"}">${c.type==="in"?"Joined":"Left"}</span> ${esc(c.reason)}${c.note?` · ${esc(c.note)}`:""} <span class="mute">· recorded ${esc(fmtD(c.date))}</span></li>`;
+function chgBox(w){const l=chgW(w);if(!l.length)return"";return `<div class="chg"><b>Class list changes in Week ${w}</b> <span class="mute">(lecturer's note, not shown to students)</span><ul>${l.map(chgLine).join("")}</ul></div>`}
 async function saveSession(s){const i=sessions.findIndex(x=>x.id===s.id);if(i>=0)sessions[i]=s;else sessions.push(s);
  if(db){const {id,...body}=s;try{await db.doc("kehadiran/"+id).set(body);toast("Attendance saved.")}catch(e){toast("Could not save. Please try again.")}}else{LS.set("law_sess",sessions);toast("Attendance saved in this browser.")}}
 
@@ -498,7 +511,7 @@ const sidOf=(w,m)=>`W${String(w).padStart(2,"0")}_M${m}`;
 const wkSessions=()=>sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id));
 const findS=(w,m)=>sessions.find(s=>s.id===sidOf(w,m));
 const firstOpen=()=>{for(let w=1;w<=12;w++)for(let m=1;m<=2;m++)if(!findS(w,m))return[w,m];return[12,2]};
-const st={w:null,m:null,topik:1,rec:{},via:{},review:[],dirty:false,edit:false,justSaved:null};
+const st={delId:null,w:null,m:null,topik:1,rec:{},via:{},review:[],dirty:false,edit:false,justSaved:null};
 V.attendance=()=>{startData();
  if(st.w===null){const td=todayISO();let hit=null;for(let w=1;w<=12&&!hit;w++)for(let m=1;m<=2;m++)if(planned(w,m)===td){hit=[w,m];break}[st.w,st.m]=hit||firstOpen()}
  const ex=findS(st.w,st.m),locked=ex&&!st.edit;
@@ -516,6 +529,7 @@ V.attendance=()=>{startData();
  </section>
  <section class="card"><div class="ttl mh"><div><h2 style="white-space:nowrap">Week ${st.w} · Meeting ${st.m}</h2><div class="mute" style="margin-top:4px;font-weight:600">${esc(DAYN[+S(st.m===1?"d1":"d2")]||"")} · ${esc(S("time"))}</div></div><span class="mute">Date: <b>${esc(fmtD(ex&&!st.edit?ex.date:(st.rep?st.rdate:todayISO())))}</b> ${ex&&!st.edit?"":(st.rep?"(replacement date)":"(today, set automatically)")}${planned(st.w,st.m)&&!ex&&planned(st.w,st.m)!==todayISO()?` · planned ${esc(fmtD(planned(st.w,st.m)))}`:""}</span></div>
  ${banner}
+ ${chgBox(st.w)}
  ${(()=>{const pd=planned(st.w,st.m),hol=HOL[pd],note=CALNOTE[st.w];const ro=locked;
   return `<div class="cls">
    ${note||hol?`<div class="calnote">${note?`<span class="chip bl">Calendar</span> Week ${st.w}: ${esc(note)}`:""}${hol?` <span class="chip bad">Public holiday</span> ${esc(fmtD(pd))} is ${esc(hol)}. Plan a replacement class.`:""}</div>`:""}
@@ -550,7 +564,11 @@ ${locked||st.mode==="TASK"?"":`<div class="qrcard"><div><b>QR check-in</b><br><s
  <p class="mute" style="margin-top:0">One student per line: Name, Matric no., College email</p>
  <textarea id="rIn" placeholder="Nur Aisyah binti Ahmad, MB24010001, nuraisyah@bpenawar.kpm.edu.my"></textarea>
  <div class="bar"><button class="btn pri" id="rAdd">Add to list</button></div></details>
- ${roster.length?`<details><summary>Remove a student from the list</summary><div class="delw" style="margin-top:8px">${roster.map(p=>`<button data-del="${esc(p.id)}" style="padding:0 12px">${esc(p.name)} ✕</button>`).join("")}</div></details>`:""}</section>`};
+ ${roster.length?`<details ${st.delId?"open":""}><summary>Remove a student from the list</summary><p class="mute" style="margin:8px 0 0">Choose the student, then give the reason. The change is recorded in the attendance report under the week it happened.</p><div class="delw" style="margin-top:8px">${roster.map(p=>`<button data-del="${esc(p.id)}" aria-pressed="${st.delId===p.id}" style="padding:0 12px">${esc(p.name)} ✕</button>`).join("")}</div>
+ ${(()=>{const p=roster.find(x=>x.id===st.delId);if(!p)return"";const wk=weekOf(todayISO());return `<div class="wbx or"><b>Remove ${esc(p.name)}${p.matrik?` (${esc(p.matrik)})`:""}</b>
+ <div class="bar"><label class="fld">Reason<select id="dWhy">${CHG_OUT.map(r=>`<option>${r}</option>`).join("")}</select></label><label class="fld">Week of change<select id="dWk">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===wk?"selected":""}>Week ${i+1}</option>`).join("")}</select></label><label class="fld" style="flex:1;min-width:200px">Note (optional)<input id="dNote" placeholder="e.g. moved to DLM 4B"></label></div>
+ <div class="bar" style="margin-bottom:0"><button class="btn pri" id="dOk">Remove and record</button><button class="btn" id="dNo">Cancel</button></div></div>`})()}</details>`:""}
+ ${changes.length?`<details><summary>Class list changes (${changes.length})</summary>${[...new Set(changes.map(c=>+c.week))].sort((a,b)=>a-b).map(chgBox).join("")}</details>`:""}</section>`};
 function pick(w,m){if(st.dirty&&!st.confirmLeave){st.confirmLeave=[w,m];toast("Unsaved changes. Tap the meeting again to leave without saving.");return}
  if(st.confirmLeave&&(st.confirmLeave[0]!==w||st.confirmLeave[1]!==m)&&st.dirty){st.confirmLeave=[w,m];toast("Unsaved changes. Tap the meeting again to leave without saving.");return}
  st.w=w;st.m=m;st.rec={};st.via={};st.review=[];st.dirty=false;st.modeFor=null;st.edit=false;st.confirmLeave=null;st.justSaved=null;render()}
@@ -584,7 +602,9 @@ function bindAtt(){
   st.dirty=false;st.edit=false;st.justSaved=id;toast(`Attendance for Week ${st.w} · Meeting ${st.m} ${ex?"updated":"recorded"}.`);render()};
  document.querySelectorAll(".st [data-s]").forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(st.rec[p]===b.dataset.s)delete st.rec[p];else st.rec[p]=b.dataset.s;st.dirty=true;st.confirmSave=false;render()});
  $("rAdd").onclick=async()=>{const lines=$("rIn").value.split(/\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return;const add=lines.map(l=>{const [name,matrik,email]=l.split(/[,\t]/).map(x=>(x||"").trim());return{id:Math.random().toString(36).slice(2,9),name,matrik:matrik||"",email:(email||"").toLowerCase()}}).filter(p=>p.name);const byM=new Map(roster.map(r=>[(r.matrik||r.name).toLowerCase(),r]));const merged=[...roster];add.forEach(a=>{const ex=byM.get((a.matrik||a.name).toLowerCase());if(ex){ex.email=a.email||ex.email;ex.name=a.name}else merged.push(a)});await saveRoster(merged.sort(ord));toast(add.length+" student(s) added.");render()};
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{await saveRoster(roster.filter(p=>p.id!==b.dataset.del));render()});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{st.delId=st.delId===b.dataset.del?null:b.dataset.del;render()});
+ const dn=$("dNo");if(dn)dn.onclick=()=>{st.delId=null;render()};
+ const dk=$("dOk");if(dk)dk.onclick=async()=>{const p=roster.find(x=>x.id===st.delId);if(!p)return;const why={reason:$("dWhy").value,week:+$("dWk").value,note:$("dNote").value.trim()};st.delId=null;await saveRoster(roster.filter(x=>x.id!==p.id),why);toast(`${p.name} removed. Recorded in Week ${why.week}.`);render()};
  const cp=$("rCopy");if(cp)cp.onclick=async()=>{const ss=[];for(let w=1;w<=12;w++)for(let m=1;m<=2;m++)ss.push([w,m,findS(w,m)]);const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const L={H:"P",L:"L",MC:"MC",SL:"SL",TH:"A"};
   const rows=[["Name","Matric no.",...ss.map(([w,m,s])=>`W${w} M${m}${s?" ("+fmtD(s.date)+")":""}`),"Percentage"].map(q).join(",")];
   const done=wkSessions();roster.forEach(p=>{const ok=done.filter(s=>["H","L"].includes(s.rec?.[p.id])).length;rows.push([p.name,p.matrik,...ss.map(([w,m,s])=>s?(L[s.rec?.[p.id]]||""):""),done.length?Math.round(ok/done.length*100)+"%":""].map(q).join(","))});
@@ -744,6 +764,9 @@ V.report=()=>{startData();const ss=wkSessions(),h=H(),lim=LIM();
  </section>
  ${over.length+warn.length?`<section class="card"><div class="ttl"><h2>Students needing attention</h2><span class="mute">${over.length} exceeded · ${warn.length} warning</span></div>
  <table class="stack"><thead><tr><th>Student</th><th>Absent without reason</th><th>MC / letter</th><th>Status</th></tr></thead><tbody>${[...over,...warn].map(([p,x])=>`<tr><td><button class="lnk" data-stu="${esc(p.id)}">${esc(p.name)}</button><br><span class="mute">${esc(p.matrik)}</span></td><td>${x.TH} class(es), ${x.uH} h ${SL_[x.uS]}</td><td>${x.MC+x.SL} class(es), ${x.eH} h ${SL_[x.eS]}</td><td>${worst(x)==="over"?'<b style="color:var(--bad)">Limit exceeded (Clause 4.3.4.3), action needed</b>':"Next absence exceeds the limit"}</td></tr>`).join("")}</tbody></table></section>`:""}
+ ${changes.length?(()=>{const out=changes.filter(c=>c.type!=="in").length,inn=changes.filter(c=>c.type==="in").length;return `<section class="card"><div class="ttl"><h2>Class list changes</h2><span class="mute">Started with ${roster.length+out-inn} · ${out} left · ${inn} joined · now ${roster.length}</span></div>
+ <table class="stack"><thead><tr><th>Week</th><th>Student</th><th>Matric no.</th><th>Change</th><th>Recorded</th></tr></thead><tbody>${changes.slice().sort((a,b)=>(a.week-b.week)||String(a.date).localeCompare(String(b.date))).map(c=>`<tr><td>Week ${c.week}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.matrik)}</td><td><span class="chip ${c.type==="in"?"okc":"or"}">${c.type==="in"?"Joined":"Left"}</span> ${esc(c.reason)}${c.note?`<br><span class="mute">${esc(c.note)}</span>`:""}</td><td>${esc(fmtD(c.date))}</td></tr>`).join("")}</tbody></table>
+ <p class="note">Students who left are no longer counted in the attendance figures. Each change is recorded under the teaching week it happened.</p></section>`})():""}
  <section class="card"><div class="ttl"><h2>Class attendance by meeting</h2></div>
  <div class="bars">${metas.map(mt=>`<div class="bcol" title="Week ${mt.w} meeting ${mt.m}${mt.pc!==null?": "+mt.pc+"%":""}"><span class="bv">${mt.pc===null?"":mt.pc}</span><div class="bt"><i style="height:${mt.pc??0}%;background:${mt.pc===null?"transparent":mt.pc<80?"var(--bad)":"var(--ok)"}"></i></div><span class="bl">${mt.m===1?"W"+mt.w:""}</span></div>`).join("")}</div>
  <p class="note">Each bar is one class (two per week). Red bars are classes below 80% attendance.</p></section>
@@ -807,7 +830,10 @@ async function downloadXlsx(){
    cl.font=hdr?F(c===3?22:16,c<=4||r===6):(c===3?{name:"Aptos",size:18}:F(18));
    cl.alignment={vertical:"middle",horizontal:(c===3&&!hdr)?"left":"center",wrapText:hdr||c>=4};
    cl.border={left:(c===2||c===3||c===5||(c>=5&&(c-5)%2===0))?med:thin,right:(c===16||c===2||(c===4))?med:thin,top:(r===6||r===9)?med:thin,bottom:(r===8||r===last)?med:thin}}
-  ws.pageSetup.printArea=`A1:P${last}`;return ws};
+  const cw=changes.filter(c=>c.week>=w0&&c.week<w0+6).sort((a,b)=>(a.week-b.week)||String(a.date).localeCompare(String(b.date)));let end=last;
+  if(cw.length){end=last+2;ws.getCell(end,3).value=`Class list changes (Weeks ${w0}-${w0+5})`;ws.getCell(end,3).font=F(16,1);
+   cw.forEach(c=>{end++;ws.getCell(end,2).value=`W${c.week}`;ws.getCell(end,3).value=`${c.name}${c.matrik?" ("+c.matrik+")":""}: ${c.type==="in"?"joined":"left"}, ${c.reason}${c.note?", "+c.note:""} (recorded ${fmtD(c.date)})`;[2,3].forEach(k=>{ws.getCell(end,k).font=F(14);ws.getCell(end,k).alignment={vertical:"middle",horizontal:k===2?"center":"left"}})})}
+  ws.pageSetup.printArea=`A1:P${end}`;return ws};
  sheet("W1 - 6",1);sheet("W7 - W12",7);
  const sm=wb.addWorksheet("Summary",{pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
  sm.columns=[{width:6},{width:18},{width:52},{width:10},{width:8},{width:8},{width:8},{width:10},{width:12},{width:16},{width:14},{width:13},{width:22}];
@@ -822,6 +848,9 @@ async function downloadXlsx(){
  const lr=lg+3;sm.getCell(`A${lr}`).value="Class log";sm.getCell(`A${lr}`).font=F(12,1);
  const lh=["Week","Meeting","Planned date","Date held","Class type","Venue","Replacement reason","Topic"];sm.getRow(lr+1).values=lh;sm.getRow(lr+1).eachCell(c=>{c.font=F(11,1);c.border={top:thin,bottom:thin,left:thin,right:thin};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEAF0FF"}}});
  let li=lr+2;for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const s=findS(w,m);if(!s)continue;const r=sm.getRow(li++);r.values=[w,m,toD(s.planned||planned(w,m))||"",toD(s.date)||"",(MODE[s.mode]||"Face-to-face")+(s.rep?" (replacement)":""),s.venue||venueOf(w,m),s.rep?.reason||"",s.topik?"Topic "+s.topik:""];r.getCell(3).numFmt="d mmm yyyy";r.getCell(4).numFmt="d mmm yyyy";r.eachCell(c=>c.border={top:thin,bottom:thin,left:thin,right:thin})}
+ if(changes.length){let cr=li+2;sm.getCell(`A${cr}`).value="Class list changes";sm.getCell(`A${cr}`).font=F(12,1);cr++;
+  sm.getRow(cr).values=["Week","Matric no.","Name","Change","","","","","Recorded","Note"];sm.getRow(cr).eachCell(c=>{c.font=F(11,1);c.border={top:thin,bottom:thin,left:thin,right:thin};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEAF0FF"}}});
+  changes.slice().sort((a,b)=>(a.week-b.week)||String(a.date).localeCompare(String(b.date))).forEach(c=>{cr++;const r=sm.getRow(cr);sm.mergeCells(cr,4,cr,8);r.values=[c.week,c.matrik,c.name,(c.type==="in"?"Joined: ":"Left: ")+c.reason,"","","","",toD(c.date)||"",c.note||""];r.getCell(9).numFmt="d mmm yyyy";r.eachCell(cl=>cl.border={top:thin,bottom:thin,left:thin,right:thin})})}
  sm.getCell(`A${lg}`).value="Legend: / present · L late (counted as present) · MC medical certificate · SL supporting letter · X absent without reason";sm.getCell(`A${lg}`).font=F(10);
  const buf=await wb.xlsx.writeBuffer();
  const fn=`Attendance_${normK(S("cls"))}_${S("session").replace(/[^\w-]+/g,"_")}.xlsx`;if(!dls){try{const u=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const l=document.createElement("a");l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Excel file downloaded.")}catch(e){toast("The file could not be downloaded.")}return}try{await dls.save({filename:fn,data:new Blob([buf])});toast("Excel file saved.")}catch(e){if(e?.code!=="declined")toast("The file could not be saved ("+(e?.code||"error")+").")}
