@@ -334,7 +334,9 @@ const MATS={1:{slaid:[
  {id:"2.4",t:"Intention to Create Legal Relations",n:12},
  {id:"2.5",t:"Legal Capacity",n:13},
  {id:"2.6",t:"Certainty",n:10},
- {id:"2.7",t:"Free Consent",n:17}]}};
+ {id:"2.7",t:"Free Consent",n:17}],
+ video:[{id:"2.1",t:"Offer (Proposal)",d:"19:23"},{id:"2.2",t:"Acceptance",d:"16:40"},{id:"2.3",t:"Consideration",d:"14:20"},{id:"2.4",t:"Intention to Create Legal Relations",d:"9:23"},
+  {id:"2.5",t:"Legal Capacity",d:"12:57"},{id:"2.6",t:"Certainty",d:"6:19"},{id:"2.7",t:"Free Consent",d:"13:37"}]}};
 const vidSrc=(t,v,ext)=>`videos/t${t}/${v.id.split(".")[1]}.${ext}`;
 const deckImg=(t,d,i)=>`slides/t${t}/${d.id.split(".")[1]}-${String(i).padStart(2,"0")}.webp`,deckFile=(t,d,ext)=>`slides/t${t}/Topic_${d.id}.${ext}`;
 const RES=[["nota","Notes","Concise notes for each subtopic with key sections and cases.","#2346c4","var(--tint)"],["slaid","Slides","Lecture slides for revision.","#0a8f8a","light-dark(#e3f6f5,#132e2d)"],["video","Teaching videos","Animated videos with subtitles.","#d6336c","light-dark(#fde8ef,#33161f)"],["latihan","Exercises","MCQ, True/False and ILAC scenario questions.","#e2761b","var(--ortint)"]];
