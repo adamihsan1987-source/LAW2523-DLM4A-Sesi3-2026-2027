@@ -277,12 +277,25 @@ table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
 .mbox{background:var(--card);border-radius:20px;padding:22px;width:min(760px,100%);max-height:92vh;overflow:auto}
 .regstat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}.regstat>div{flex:1;min-width:200px}
 .impbox{border:2px solid var(--pri2);border-radius:14px;padding:14px;margin-bottom:12px}
-#qrov.reg #qrExt,#qrov.reg .qbar{display:none}#qrov.reg #qrCode{font-size:clamp(40px,8cqw,140px)}
+#qrov.reg #qrExt,#qrov.reg .qbar,#qrov.reg .qlive{display:none}
+.qhn{display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:#2fbf71;color:#fff;font-weight:800}.qhn:empty,#qrov.reg .qhn{display:none}
+.qlive{max-width:1600px;margin:18px auto 0;display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+.qlive .qn{background:#fff;color:#14215c;border-radius:20px;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;min-width:220px}
+.qlive .qn b{font-size:clamp(34px,5cqw,72px);line-height:1}.qlive .qn b small{font-size:.45em;opacity:.7}.qlive .qn span{font-weight:700;opacity:.8}
+.qlive .qw{flex:1;min-width:240px;background:rgba(255,255,255,.12);border-radius:20px;padding:12px 18px}.qlive .qw h4{margin:0 0 6px;font-size:15px}
+.qlive .qw ul{margin:0;padding:0;list-style:none;columns:2 220px;column-gap:18px;font-size:15px}.qlive .qw li{break-inside:avoid;padding:2px 0}
+.qlive .qw li.new{animation:qfl 1s}.qlive .qf{font-size:13px;opacity:.85;margin-top:6px}
+@keyframes qfl{from{background:rgba(255,255,255,.4)}to{background:transparent}}
+.cin{max-width:520px;margin:0 auto}.cin input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:20px;background:var(--card);color:var(--ink);box-sizing:border-box}
+.cin #ciCode{font-size:34px;letter-spacing:.3em;text-align:center;font-weight:800}.cin label{display:block;font-weight:700;margin:14px 0 6px}
+.cin .big{width:100%;justify-content:center;font-size:18px;padding:14px;margin-top:16px}
+.cin .done{text-align:center;padding:18px 0}.cin .done .ok{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;font-size:48px;display:grid;place-items:center;margin:0 auto 12px}#qrov.reg #qrCode{font-size:clamp(40px,8cqw,140px)}
 </style>
 <div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR check-in">
- <div class="qh"><div><b>LAW2523 Business Law · DLM 4A</b><br><span id="qrWk"></span> <span id="qrHc" style="display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:#fff;color:#14215c;font-weight:800;opacity:1"></span></div><div style="display:flex;gap:8px"><button class="btn" id="qrExt">+2 minutes</button><button class="btn or" id="qrClose">Close</button></div></div>
+ <div class="qh"><div><b>LAW2523 Business Law · DLM 4A</b><br><span id="qrWk"></span> <span id="qrHc" style="display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:#fff;color:#14215c;font-weight:800;opacity:1"></span> <span id="qrHn" class="qhn"></span></div><div style="display:flex;gap:8px"><button class="btn" id="qrExt">+2 minutes</button><button class="btn or" id="qrClose">Close</button></div></div>
  <div class="qgrid"><div id="qrImg"></div><div class="qc"><small>SESSION CODE</small><div id="qrCode">----</div><div class="qbar"><div id="qrBar"></div></div><div id="qrLeft"></div><p id="qrNote"></p></div></div>
- <p style="text-align:center;opacity:.6;font-size:12px;margin:18px 0 0">App version 10 Dec 2026 (c)</p>
+ <div class="qlive" id="qrLive"><div class="qn"><b id="qrCnt">0<small> / 0</small></b><span>students checked in</span></div><div class="qw"><h4 id="qrNotT">Not checked in yet</h4><ul id="qrNot"></ul><div class="qf" id="qrFail"></div></div></div>
+ <p style="text-align:center;opacity:.6;font-size:12px;margin:18px 0 0">App version 23 Dec 2026</p>
 </div>
 <div id="sv" hidden role="dialog" aria-modal="true" aria-label="Slides" tabindex="-1">
  <div class="svh"><b id="svT"></b><button class="btn sm" id="svPdf">Download PDF</button><button class="btn sm" id="svFs">Full screen</button><button class="btn sm or" id="svX">Close</button></div>
@@ -367,12 +380,19 @@ function askPw(){return new Promise(res=>{
  v="";paint();er.textContent="";shuffle();g.hidden=false;document.addEventListener("keydown",k);$("gCancel").onclick=()=>done(false);
 })}
 
+/* lecturer key: needed once on each device, from the lecturer setup link */
+function askSetup(){return new Promise(res=>{const g=document.createElement("div");g.className="gate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+ g.innerHTML=`<form class="gbox" id="kForm"><h2>Set up this device</h2><p>This device is not set up for lecturer access yet. Open your <b>lecturer setup link</b> on this device once, or paste it below.</p><input id="kIn" placeholder="Paste the lecturer setup link" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)"><div class="err" id="kErr" aria-live="polite"></div><div class="row" style="gap:8px;justify-content:center;margin-top:12px"><button type="button" class="btn" id="kNo">Cancel</button><button class="btn pri" id="kOk">Set up</button></div></form>`;
+ document.body.appendChild(g);const end=ok=>{g.remove();res(ok)};$("kNo").onclick=()=>end(false);
+ $("kForm").onsubmit=async e=>{e.preventDefault();const v=$("kIn").value.trim(),k=(v.match(/setup=([A-Za-z0-9_-]{20,})/)||v.match(/^([A-Za-z0-9_-]{20,})$/)||[])[1];if(!k){$("kErr").textContent="This is not a lecturer setup link.";return}
+  $("kOk").disabled=true;$("kErr").textContent="Checking...";if(await saveKey(k))end(true);else{$("kOk").disabled=false;$("kErr").textContent="This setup link is not valid, or there is no internet connection."}};setTimeout(()=>$("kIn").focus(),50)})}
+async function saveKey(k){try{if(await rpc("lec_ping",{k})!==true)return false}catch(e){return false}try{localStorage.setItem("law_lk",k)}catch(e){}return true}
+
 /* ---------- role & routing ---------- */
 async function choose(r){
- if(r==="lecturer"&&window.LAW_LECTURER_URL){toast("Opening the lecturer app in Claude. Enter the password there.");setTimeout(()=>{location.href=window.LAW_LECTURER_URL+"#lecturer"},400);return}
  if(r==="lecturer"){
   if(!unlocked&&!(await askPw()))return;
-  const ok=await canTeach();if(ok===false){toast("Lecturer mode is only available to the app owner and editors.");return}
+  if(!lecKey()&&!(await askSetup()))return;
  }else{unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}store.set("law_role","student")}
  role=r;$("pilih").hidden=true;go(r==="lecturer"?"desk":"home");
 }
@@ -386,7 +406,7 @@ function render(){
  $("tabs").innerHTML=navHtml(false);const b=$("bnav");b.innerHTML=navHtml(true);b.style.gridTemplateColumns=`repeat(${NAV[role].length},minmax(0,1fr))`;
  const who=SO?`<span class="mute">LAW2523 · DLM 4A · Session 3 2026/2027</span>`:role==="lecturer"?`<span class="mute">Signed in as: <b class="lec">Lecturer</b></span><button class="btn sm" data-switch>${svg("swap",18)}Lock &amp; switch</button>`:`<span class="mute">Viewing as: <b>Student</b></span><button class="btn sm" data-switch>${svg("swap",18)}Switch user</button>`;
  $("app").innerHTML=`<div class="siapa">${who}</div>`+V[view]();
- if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();if(view==="info")bindInfo();
+ if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();if(view==="info")bindInfo();if(view==="checkin")bindCheckin();if(view==="desk")bindDesk();
 }
 const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small>${MATS[t.n]?`<span class="chip okc" style="margin-top:8px">${[MATS[t.n].slaid&&"Slides",MATS[t.n].video&&"Videos"].filter(Boolean).join(" & ")} available</span>`:`<span class="chip or" style="margin-top:8px">Materials coming soon</span>`}</span></button>`;
 const V={};
@@ -425,7 +445,8 @@ V.topic=()=>{const t=TOPICS.find(x=>x.n===topicN)||TOPICS[0];return `<section cl
 const msisdn=v=>{let d=String(v||"").replace(/\D/g,"");if(!d)return"";if(d.startsWith("0"))d="6"+d;else if(!d.startsWith("6"))d="60"+d;return d};
 const fmtPh=v=>{const d=String(v||"").replace(/\D/g,"");return d.length>=10?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,"$1-$2 $3"):String(v||"")};
 let infoQ="";
-V.info=()=>{startData();const q=infoQ.toLowerCase(),list=roster.filter(p=>!q||[p.name,p.matrik,p.hostel,p.room,p.phone].join(" ").toLowerCase().includes(q));
+let devs=null;async function loadDevs(){try{const r=await rpc("lec_devices",{k:lecKey()});devs=new Map((r||[]).map(x=>[x.matrik,x.bound_at]))}catch(e){devs=new Map()}if(view==="info")render()}
+V.info=()=>{startData();if(devs===null&&db){devs=new Map();loadDevs()}const q=infoQ.toLowerCase(),list=roster.filter(p=>!q||[p.name,p.matrik,p.hostel,p.room,p.phone].join(" ").toLowerCase().includes(q));
  const noPh=roster.filter(p=>!p.phone).length;
  return `<section class="card"><div class="ttl"><h2>Student info</h2><span class="mute">${esc(S("cls"))} · ${roster.length} students</span></div>
  <div class="bar" style="margin-bottom:12px"><input id="infoQ" value="${esc(infoQ)}" placeholder="Search name, matric no., hostel or room" autocomplete="off" style="flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)"></div>
@@ -433,17 +454,18 @@ V.info=()=>{startData();const q=infoQ.toLowerCase(),list=roster.filter(p=>!q||[p
  <div class="sinfo">${list.map(p=>{const m=msisdn(p.phone),fn=String(p.name||"").split(" ")[0].toLowerCase().replace(/^./,c=>c.toUpperCase());const wa=m?`https://wa.me/${m}?text=${encodeURIComponent(`Assalamualaikum ${fn}, ini Encik Adam (LAW2523 Business Law). `)}`:"";
   return `<div class="sic"><div class="sih"><span class="sino">${p.no||""}</span><span style="min-width:0"><b>${esc(p.name)}</b>${p.note?` <span class="chip or">${esc(p.note)}</span>`:""}<small>${esc(p.matrik||"-")}</small></span></div>
   <div class="sid"><span><i>Hostel</i>${esc(p.hostel||"-")}${p.room?` · ${esc(p.room)}`:""}</span><span><i>Phone</i>${p.phone?esc(fmtPh(p.phone)):"-"}</span><span><i>Email</i>${p.email?esc(p.email):"Not registered"}</span></div>
-  <div class="sia">${m?`<a class="btn sm wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:+${m}">Call</a>`:""}${p.email?`<a class="btn sm" href="mailto:${esc(p.email)}">Email</a>`:""}</div></div>`}).join("")||`<p class="mute">No student matches "${esc(infoQ)}".</p>`}</div></section>`};
-function bindInfo(){const i=$("infoQ");if(!i)return;i.oninput=()=>{infoQ=i.value;const pos=i.selectionStart;render();const j=$("infoQ");if(j){j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}}}}
+  <div class="sia">${devs&&devs.has(normK(p.matrik))?`<button class="btn sm" data-rdev="${esc(normK(p.matrik))}" title="Phone linked for QR check-in on ${esc(fmtD(String(devs.get(normK(p.matrik))).slice(0,10)))}">Reset phone</button>`:""}${m?`<a class="btn sm wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:+${m}">Call</a>`:""}${p.email?`<a class="btn sm" href="mailto:${esc(p.email)}">Email</a>`:""}</div></div>`}).join("")||`<p class="mute">No student matches "${esc(infoQ)}".</p>`}</div></section>`};
+function bindInfo(){document.querySelectorAll("[data-rdev]").forEach(b=>b.onclick=async()=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Tap again to reset";return}try{await rpc("lec_reset_device",{k:lecKey(),m:b.dataset.rdev});toast("Phone link reset. The student's next check-in links their new phone.");loadDevs()}catch(e){toast("Could not reset. Check the internet connection.")}});
+ const i=$("infoQ");if(!i)return;i.oninput=()=>{infoQ=i.value;const pos=i.selectionStart;render();const j=$("infoQ");if(j){j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}}}}
 /* ---------- student attendance report (by matric number) ---------- */
 const SNAME={H:"Present",L:"Late",MC:"MC",SL:"Supporting letter",TH:"Absent"};
 function buildPub(){const ss=wkSessions().slice().sort((a,b)=>a.id.localeCompare(b.id));const out={updated:new Date().toISOString(),cls:S("cls"),session:S("session"),hours:H(),total:TOT(),
  sessions:ss.map(x=>({id:x.id,week:x.week,meeting:x.meeting,date:x.date||planned(x.week,x.meeting),mode:x.mode||"F2F"})),students:{}};
  roster.forEach(p=>{const k=normK(p.matrik);if(k)out.students[k]=ss.map(x=>x.rec?.[p.id]||"")});return out}
 let pub=null,pubErr="";
-async function loadPub(){if(db&&roster.length&&role==="student"){pub=buildPub();return}
- try{const r=await fetch("data/attendance.json",{cache:"no-cache"});if(!r.ok)throw 0;pub=await r.json();pubErr=""}catch(e){pub=null;pubErr="The attendance report has not been published yet. Please check again later."}}
-function myHtml(){const k=normK(LS.get("law_myk",""));if(!k)return "";if(!pub)return `<p class="mute">${pubErr||"Loading..."}</p>`;
+async function loadPub(){const k=normK(LS.get("law_myk",""));if(!k){pub=null;return}
+ try{const r=await rpc("my_attendance",{m:k});if(!r||!r.sessions)throw 0;pub={...r,students:r.me?{[k]:r.me}:{}};pub.k=k;pubErr=""}catch(e){pub=null;pubErr="The attendance report cannot be loaded right now. Check your internet connection and try again."}}
+function myHtml(){const k=normK(LS.get("law_myk",""));if(!k)return "";if(!pub||pub.k!==k)return `<p class="mute">${pubErr||"Loading..."}</p>`;
  const a=pub.students[k];if(!a)return `<p class="mute">No record was found for <b>${esc(LS.get("law_myk",""))}</b>. Check the matric number (for example PDL-2503-001).</p>`;
  const h=+pub.hours||2,lim=Math.round((+pub.total||48))/10,c={H:0,L:0,MC:0,SL:0,TH:0};let rec=0;a.forEach(v=>{if(c[v]!==undefined){c[v]++;rec++}});
  const uH=c.TH*h,eH=(c.MC+c.SL)*h,lvl=x=>x>lim?"over":(x+h>lim?"warn":"ok"),uS=lvl(uH),eS=lvl(eH),pct=rec?Math.round((c.H+c.L)/rec*100):null;
@@ -453,12 +475,31 @@ function myHtml(){const k=normK(LS.get("law_myk",""));if(!k)return "";if(!pub)re
  <p class="mute" style="margin:10px 0 0">Limits: absence without reason up to ${lim} hours (10%) ${SL_[uS]} · absence with MC or a supporting letter up to ${lim} hours (10%) ${SL_[eS]} · ${pub.total} hours in total.</p>${msg}
  <table class="stack" style="margin-top:14px"><thead><tr><th>Week</th><th>Class</th><th>Date</th><th>Mode</th><th>Status</th></tr></thead><tbody>
  ${pub.sessions.map((x,i)=>{const v=a[i];return `<tr><td>Week ${x.week}</td><td>Meeting ${x.meeting}</td><td>${esc(fmtD(x.date))}</td><td>${esc(MODE[x.mode]||x.mode||"")}</td><td>${v?`<span class="chip ${v==="TH"?"bad":v==="H"||v==="L"?"okc":"or"}">${SNAME[v]}</span>`:"-"}</td></tr>`}).join("")}</tbody></table>
- <p class="mute" style="font-size:13px;margin-top:10px">Updated ${esc(new Date(pub.updated).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}. Records appear after your lecturer updates the report.</p>`}
+ <p class="mute" style="font-size:13px;margin-top:10px">Updated ${esc(new Date(pub.updated).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}. Records appear once your lecturer saves the attendance.</p>`}
 V.myatt=()=>`<section class="card"><div class="ttl"><h2>My attendance</h2><span class="mute">${esc(S("cls"))} · ${esc(S("session"))}</span></div>
  <form id="myF" class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px"><label for="myK" class="mute" style="width:100%">Matric number</label><input id="myK" value="${esc(LS.get("law_myk",""))}" placeholder="PDL-2503-001" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:180px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)"><button class="btn pri">Check</button></form>
  <div id="myOut">${myHtml()}</div></section>`;
-function bindMy(){const f=$("myF");if(!f)return;f.onsubmit=e=>{e.preventDefault();LS.set("law_myk",$("myK").value.trim());$("myOut").innerHTML=myHtml()};
- if(!pub)loadPub().then(()=>{const o=$("myOut");if(o)o.innerHTML=myHtml()})}
+function bindMy(){const f=$("myF");if(!f)return;const show=()=>{const o=$("myOut");if(o)o.innerHTML=myHtml()};
+ f.onsubmit=async e=>{e.preventDefault();LS.set("law_myk",$("myK").value.trim());$("myOut").innerHTML=`<p class="mute">Loading...</p>`;await loadPub();show()};
+ if(LS.get("law_myk",""))loadPub().then(show)}
+/* ---------- student QR check-in (opened by scanning the class QR) ---------- */
+let ciMid="",ciRes=null;
+const devId=()=>{let d=LS.get("law_dev","");if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join(""));LS.set("law_dev",d)}return d};
+const CIERR={matrik:"This matric number is not in the DLM 4A list. Check it (for example PDL-2503-001), or see your lecturer.",code:"The code is wrong or has expired. Type the code that is on the screen now.",device:"This matric number is linked to another phone. If you changed phones, ask your lecturer to reset it.",phone:"This phone is already linked to another student. Each student checks in with their own phone.",slow:"Too many attempts. Wait a few minutes, then try again.",bad:"This check-in link is not valid. Scan the QR code on the screen again."};
+V.checkin=()=>{const mm=ciMid.match(/^W(\d\d)_M([12])$/);const lab=mm?`Week ${+mm[1]} · Meeting ${mm[2]}`:"";
+ if(ciRes&&ciRes.ok)return `<section class="card cin"><div class="done"><div class="ok">✓</div><h2 style="margin:0">You are checked in</h2><p style="font-size:18px;margin:8px 0 0"><b>${esc(ciRes.name||"")}</b></p><p class="mute">${esc(lab)} · ${esc(hmT(ciRes.at))}${ciRes.already?" (already recorded)":""}</p><p class="mute">You can close this page.</p><button class="btn" data-go="myatt" style="margin-top:6px">See my attendance</button></div></section>`;
+ return `<section class="card cin"><div class="ttl"><h2>Attendance check-in</h2><span class="mute">LAW2523 · DLM 4A</span></div>
+ <p style="margin:0"><b>${esc(lab)}</b></p>
+ <form id="ciF" autocomplete="off"><label for="ciM">Matric number</label><input id="ciM" value="${esc(LS.get("law_myk",""))}" placeholder="PDL-2503-001" autocapitalize="characters" required>
+ <label for="ciCode">Code on the screen</label><input id="ciCode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" required>
+ <div class="err" id="ciErr" aria-live="polite" style="margin-top:10px;color:var(--bad);font-weight:600">${ciRes&&!ciRes.ok?esc(CIERR[ciRes.error]||"Could not check in. Try again."):""}</div>
+ <button class="btn pri big" id="ciGo">Check in</button></form>
+ <p class="mute" style="font-size:13px;margin-top:14px">Your matric number is linked to this phone the first time you check in. Use your own phone every time.</p></section>`};
+function bindCheckin(){const f=$("ciF");if(!f)return;const c=$("ciCode");if(LS.get("law_myk",""))setTimeout(()=>c.focus(),50);c.oninput=()=>{c.value=c.value.replace(/\D/g,"").slice(0,4)};
+ f.onsubmit=async e=>{e.preventDefault();const m=$("ciM").value.trim(),code=c.value.trim();if(!/^\d{4}$/.test(code)){$("ciErr").textContent="Type the 4-digit code on the screen.";return}
+  $("ciGo").disabled=true;$("ciErr").textContent="Checking...";LS.set("law_myk",m);
+  try{ciRes=await rpc("check_in",{mid:ciMid,m,code,dev:devId()})}catch(x){ciRes={ok:false};$("ciGo").disabled=false;$("ciErr").textContent="No internet connection. Check your data or Wi-Fi, then try again.";return}
+  pub=null;render()}}
 V.exercises=()=>`<section class="card"><div class="ttl"><h2>Reinforcement exercises</h2><span class="mute">By topic</span></div><div class="tgrid">${TOPICS.map(t=>`<div class="tc" style="cursor:default"><span class="tno" style="background:${t.c};height:64px">${t.n}</span><span><b>${t.name}</b><small>MCQ · True/False · ILAC scenarios</small><span class="chip or" style="margin-top:8px">Coming soon</span></span></div>`).join("")}</div></section>`;
 
 /* ---------- lecturer: desk & materials ---------- */
@@ -467,11 +508,18 @@ V.desk=()=>{startData();const ws=sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id)),
  <div class="facts"><div><b>${roster.length}</b><span>Students</span></div><div><b>${tot}/24</b><span>Meetings recorded</span></div><div><b>${avg}</b><span>Average attendance</span></div></div>
  <p class="note" id="modeNote">${modeNote}</p></section>
  ${(()=>{const f=roster.map(p=>stat(p)).filter(x=>worst(x)!=="ok");const o=f.filter(x=>worst(x)==="over").length;return f.length?`<div class="okbar" style="background:var(--ortint);border-color:light-dark(#f6d3a8,#5a4220);box-shadow:inset 4px 0 0 var(--or)"><span class="okic" style="background:var(--or)">!</span><span><b>${o?`${o} student(s) have exceeded an absence limit.`:""} ${f.length-o?`${f.length-o} student(s) are one absence away from a limit.`:""}</b><br><span class="mute">Check the report and take early action.</span></span><button class="btn sm" data-go="report">Open report</button></div>`:""})()}
+ <section class="card"><div class="ttl"><h2>Lecturer access on your devices</h2></div>
+ <p class="mute" style="margin-top:0">To use the lecturer view on another phone or laptop, open the lecturer setup link there once. Keep this link private: it gives access to class data.</p>
+ <div class="bar" style="margin-bottom:0"><button class="btn" id="dkCopy">Copy setup link</button><button class="btn" id="dkWa">Send to my WhatsApp</button><button class="btn or" id="dkOff">Remove access from this device</button></div></section>
  <section class="card"><div class="ttl"><h2>Quick actions</h2></div><div class="tgrid">
   <button class="tc" data-go="attendance"><span class="tno" style="background:var(--ok);height:64px">${svg("users",30)}</span><span><b>Take attendance</b><small>Mark today's class and view the semester record</small></span></button>
   <button class="tc" data-go="schedule"><span class="tno" style="background:var(--or);height:64px">${svg("cal",30)}</span><span><b>Timetable & calendar</b><small>SOW, this week, next class and key dates</small></span></button>
   <button class="tc" data-go="materials"><span class="tno" style="background:var(--pri);height:64px">${svg("folder",30)}</span><span><b>Manage materials</b><small>Notes, slides and teaching videos by topic</small></span></button>
  </div></section>`};
+function bindDesk(){const L=()=>APP_URL+"#setup="+lecKey();
+ const c=$("dkCopy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(L());toast("Setup link copied. Open it on your other device.")}catch(e){prompt("Copy this setup link:",L())}};
+ const w=$("dkWa");if(w)w.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("LAW2523 lecturer setup link (private, do not share):\n"+L()),"_blank","noopener");
+ const o=$("dkOff");if(o)o.onclick=()=>{if(o.dataset.c!=="1"){o.dataset.c="1";o.textContent="Tap again to remove";return}try{localStorage.removeItem("law_lk")}catch(e){}location.href=APP_URL}}
 V.materials=()=>{const lbl={nota:"Notes",slaid:"Slides",video:"Teaching videos"};return `<section class="card"><div class="ttl"><h2>Teaching materials</h2></div>
  <div class="atabs" role="tablist">${Object.entries(lbl).map(([k,l])=>`<button role="tab" class="btn sm ${k===matTab?"pri":""}" data-mt="${k}" aria-selected="${k===matTab}">${l}</button>`).join("")}</div>
  <table class="stack"><thead><tr><th>Topic</th><th>Subtopics</th><th>${lbl[matTab]}</th></tr></thead><tbody>${TOPICS.map(t=>`<tr><td><b>${t.n}.</b> ${t.name}</td><td>${t.subs.length} subtopics</td><td>${(()=>{const ds=(MATS[t.n]||{})[matTab];return ds?ds.map((d,i)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0"><b style="min-width:150px">${esc(d.id)} ${esc(d.t)}</b>${matTab==="video"?`<button class="btn sm" data-vid="${t.n}:${i}">Play (${esc(d.d)})</button>`:`<button class="btn sm" data-deck="${t.n}:${i}">View</button>`}${matTab==="video"?"":`<button class="btn sm" data-dl="${t.n}:${i}:pdf">PDF</button>`}</div>`).join(""):`<span class="chip">Not uploaded yet</span>`})()}</td></tr>`).join("")}</tbody></table>
@@ -479,22 +527,44 @@ V.materials=()=>{const lbl={nota:"Notes",slaid:"Slides",video:"Teaching videos"}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-mt]");if(m){matTab=m.dataset.mt;render()}});
 
 /* ---------- storage: shared db, else this browser ---------- */
+/* online storage (Supabase): the lecturer reads and writes class data with a private lecturer key kept on each set-up device; students only check in and read their own report */
+const SB={url:"https://bkkxyjgfognomldbknfd.supabase.co",key:"sb_publishable_jqoKsozrUNcJxyrp2jlFRQ_hKD4AHBp"};
+const APP_URL="https://adamihsan1987-source.github.io/LAW2523-DLM4A-Sesi3-2026-2027/";
+async function rpc(fn,args){const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok){const e=new Error((j&&j.message)||("HTTP "+r.status));e.denied=/denied/.test(j?.message||"")||r.status===401;throw e}return j}
+const lecKey=()=>{try{return localStorage.getItem("law_lk")||""}catch(e){return ""}};
+function makeDB(k){const docs=new Map(),subs=[];let since=null,loaded=false,busy=null;
+ const cp=d=>JSON.parse(JSON.stringify(d));
+ const sDoc=p=>({exists:docs.has(p),data:()=>docs.has(p)?cp(docs.get(p)):undefined,metadata:{fromCache:false}});
+ const sCol=c=>({docs:[...docs.keys()].filter(p=>p.startsWith(c+"/")&&!p.slice(c.length+1).includes("/")).map(p=>({id:p.slice(c.length+1),data:()=>cp(docs.get(p))}))});
+ const fire=ch=>subs.forEach(x=>{if(x.t==="d"?ch.has(x.p):[...ch].some(p=>p.startsWith(x.p+"/")))try{x.cb(x.t==="d"?sDoc(x.p):sCol(x.p))}catch(e){console.error(e)}});
+ const pull=()=>busy||(busy=(async()=>{try{const rows=await rpc("lec_list",{k,since});const ch=new Set();(rows||[]).forEach(r=>{docs.set(r.path,r.data);ch.add(r.path);const t=Date.parse(r.updated_at);if(!since||t>Date.parse(since))since=new Date(t).toISOString()});
+   const first=!loaded;loaded=true;if(first)subs.forEach(x=>x.cb(x.t==="d"?sDoc(x.p):sCol(x.p)));else if(ch.size)fire(ch);api.err=null}
+  catch(e){api.err=e;subs.forEach(x=>x.err&&x.err(e))}finally{busy=null}})());
+ const loop=()=>{pull();setTimeout(loop,document.hidden?30000:5000)};
+ const api={err:null,pull,
+  doc:p=>({onSnapshot:(cb,err)=>{subs.push({t:"d",p,cb,err});if(loaded)cb(sDoc(p))},set:async d=>{await rpc("lec_set",{k,p,d});docs.set(p,cp(d));fire(new Set([p]))}}),
+  collection:c=>({onSnapshot:(cb,err)=>{subs.push({t:"c",p:c,cb,err});if(loaded)cb(sCol(c))}})};
+ setTimeout(loop,0);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});return api}
 let db=null,user=null,roster=[],sessions=[],settings={formUrl:"https://forms.cloud.microsoft/r/kapssqHF0H",regUrl:"https://forms.cloud.microsoft/r/nLi6Mr7txR",mins:10},qrLogs={},changes=[],started=false,modeNote="Checking data storage...";
-const ready=(async()=>{try{[db,user]=await Promise.all([window.claude?.use?.("db")??null,window.claude?.use?.("user")??null])}catch(e){db=null}})();
-async function canTeach(){await ready;if(!user)return null;try{const r=await user.canEdit();return r===null?null:!!r}catch(e){return null}}
+const ready=Promise.resolve();
+function ensureDB(){if(!db&&lecKey())db=makeDB(lecKey());return db}
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rer=()=>{if(role!=="lecturer"||!(view==="attendance"||view==="desk"||view==="report"||view==="schedule"))return;const a=document.activeElement;if(a&&$("app").contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!=="file"){rer.p=true;a.addEventListener("blur",()=>{if(rer.p){rer.p=false;rer()}},{once:true});return}render()};
 async function startData(){
- if(started)return;started=true;await ready;
+ if(started)return;started=true;await ready;ensureDB();
  if(!db){roster=LS.get("law_roster",[]);sessions=LS.get("law_sess",[]);settings={...settings,...LS.get("law_set",{})};qrLogs=LS.get("law_qr",{});changes=LS.get("law_chg",[]);modeNote="Phone mode: student list and attendance are saved on this device only. Use the same phone for every class, and download the Excel report regularly as a backup.";rer();return}
- modeNote="Attendance data is saved in the app's storage and can be opened from other devices. Only the owner and editors can see it.";
+ modeNote="Attendance data is saved online and is the same on every device you have set up. Only you can see it.";
  const timer=setTimeout(()=>{modeNote="Data storage cannot be reached yet. The data shown may not be up to date.";rer()},10000);
- db.doc("kelas/dlm4a").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);roster=(s.exists&&Array.isArray(s.data().students))?s.data().students.map(x=>({...x})).sort(ord):[];rer()},()=>clearTimeout(timer));
+ db.doc("kelas/dlm4a").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);roster=(s.exists&&Array.isArray(s.data().students))?s.data().students.map(x=>({...x})).sort(ord):[];rer();pushPub()},e=>{clearTimeout(timer);if(e&&e.denied){modeNote="This device's lecturer access has been removed. Open your lecturer setup link again.";rer()}});
  db.doc("kelas/changes").onSnapshot(s=>{changes=(s.exists&&Array.isArray(s.data().items))?s.data().items.map(x=>({...x})):[];rer()},()=>{});
  db.doc("kelas/settings").onSnapshot(s=>{if(s.exists)settings={...settings,...s.data()};rer()},()=>{});
  db.collection("kelas").onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith("qr-"))o[d.id.slice(3)]=d.data()});qrLogs=o;rer()},()=>{});
- db.collection("kehadiran").onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()}));rer()},()=>{});
+ db.collection("kehadiran").onSnapshot(s=>{sessions=s.docs.map(d=>({id:d.id,...d.data()}));rer();pushPub()},()=>{});
 }
+/* the student report (matric numbers only, no names) is refreshed online whenever attendance or the class list changes */
+let pubT=null,pubLast="";
+function pushPub(){if(!db||!roster.length)return;clearTimeout(pubT);pubT=setTimeout(async()=>{const o=buildPub(),sig=JSON.stringify({...o,updated:0});if(sig===pubLast)return;try{await db.doc("pub/attendance").set(o);pubLast=sig}catch(e){}},2000)}
 async function saveSettings(o){settings={...settings,...o};if(db){try{await db.doc("kelas/settings").set(JSON.parse(JSON.stringify(settings)))}catch(e){toast("Could not save settings.")}}else LS.set("law_set",settings)}
 async function saveQr(id,log){qrLogs[id]=log;if(db){try{await db.doc("kelas/qr-"+id).set(log)}catch(e){}}else LS.set("law_qr",qrLogs)}
 /* class list changes: every student removed from or added to the list is recorded under the teaching week it happened, for the lecturer's records */
@@ -554,15 +624,15 @@ V.attendance=()=>{startData();
   <label class="fld">Topic<select id="aTop" ${locked?"disabled":""}>${TOPICS.map(t=>`<option value="${t.n}"${t.n===+st.topik?" selected":""}>Topic ${t.n}: ${t.name}</option>`).join("")}</select></label>
   ${locked?"":`<button class="btn" id="aAll">Mark all present</button><button class="btn pri" id="aSave">${ex?"Save changes":"Save attendance"}</button>`}
  </div>
-${locked||st.mode==="TASK"?"":`<div class="qrcard"><div><b>QR check-in</b><br><span class="mute">${settings.formUrl?`Students scan, sign in with their college account and type the live code. ${(qrLogs[sidOf(st.w,st.m)]?.codes||[]).length?`${qrLogs[sidOf(st.w,st.m)].codes.length} codes shown for this meeting.`:""}`:"Add your Microsoft Forms link in QR check-in settings below to start."}</span></div><div class="acts2"><button class="btn or" id="qStart" ${settings.formUrl?"":"disabled"}>Start QR check-in</button><label class="btn" for="qFile">Import Forms results (.xlsx)</label><input type="file" id="qFile" accept=".xlsx,.xls,.csv" hidden></div></div>`}
+${locked||st.mode==="TASK"?"":`<div class="qrcard"><div><b>QR check-in</b><br><span class="mute">Students scan with the phone camera, type their matric number and the live code. The screen shows who has checked in, and they are marked present by themselves.</span></div><div class="acts2"><button class="btn or" id="qStart" ${db?"":"disabled"}>Start QR check-in</button><button class="btn" id="qSync" ${db?"":"disabled"}>Get check-ins</button>${settings.formUrl?`<label class="btn" for="qFile" title="Backup only">Import Forms (.xlsx)</label><input type="file" id="qFile" accept=".xlsx,.xls,.csv" hidden>`:""}</div></div>`}
  ${st.review.length?`<div class="msg"><b>Needs review (${st.review.length})</b><ul style="margin:6px 0 0;padding-left:20px">${st.review.map((r,i)=>`<li style="margin:4px 0">${esc(r.t||r)}${r.add?` <button class="btn sm" data-addrev="${i}">Add to student list</button>`:""}</li>`).join("")}</ul></div>`:""}
  <div class="counts"><div><b style="color:var(--ok)">${c.H}</b><span>Present</span></div><div><b style="color:var(--warn)">${c.L}</b><span>Late</span></div><div><b style="color:var(--teal)">${c.MC}</b><span>MC</span></div><div><b style="color:#7b4bd6">${c.SL}</b><span>Supporting letter</span></div><div><b style="color:var(--bad)">${c.TH}</b><span>Absent</span></div><div><b>${roster.length-c.H-c.L-c.MC-c.SL-c.TH}</b><span>Not marked</span></div></div>
  ${roster.length?`<table class="stack"><thead><tr><th>No.</th><th>Student name</th><th>Matric no.</th><th>Check-in</th><th>Status</th></tr></thead><tbody>${roster.map((p,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(p.name)}</b>${p.note?` <span class="chip or">${esc(p.note)}</span>`:""}</td><td>${esc(p.matrik)}${p.email?"":` <span class="chip or" title="No college email">no email</span>`}</td><td>${st.via[p.id]?`<span class="chip ${st.via[p.id].ok?"okc":"or"}">${esc(st.via[p.id].t)}</span>`:""}</td><td class="stc"><div class="st">${btn(p,"H","P")}${btn(p,"L","L")}${btn(p,"MC","MC")}${btn(p,"SL","SL")}${btn(p,"TH","A")}</div></td></tr>`).join("")}</tbody></table>
  <p class="note">P present · L late · MC medical certificate · SL supporting letter (both excused) · A absent without reason</p>`:`<div class="msg">The DLM 4A student list is empty. Add names in the student list section below first.</div>`}</section>
  <section class="card"><div class="ttl"><h2>Attendance summary</h2>${roster.length&&done?'<button class="btn sm" id="rCopy">Copy records (CSV)</button>':""}</div>${summary()}</section>
  <section class="card"><div class="ttl"><h2>QR check-in settings</h2></div>
- <div class="bar"><label class="fld" style="flex:1;min-width:240px">Microsoft Forms link<input type="url" id="sUrl" value="${esc(settings.formUrl||"")}" placeholder="https://forms.office.com/r/..."></label><label class="fld">Check-in time (minutes)<input type="number" id="sMin" min="2" max="60" value="${+settings.mins||10}" style="width:110px"></label></div><div class="bar"><label class="fld" style="flex:1;min-width:240px">Student registration form link<input type="url" id="sReg" value="${esc(settings.regUrl||"")}" placeholder="https://forms.office.com/r/..."></label><button class="btn pri" id="sSave">Save settings</button></div>
- <p class="note">One form is reused for all 24 meetings. Each meeting has its own live codes, so older responses in the same form are ignored automatically.</p></section>
+ <div class="bar"><label class="fld" style="flex:1;min-width:240px">Microsoft Forms link (backup only)<input type="url" id="sUrl" value="${esc(settings.formUrl||"")}" placeholder="https://forms.office.com/r/..."></label><label class="fld">Check-in time (minutes)<input type="number" id="sMin" min="2" max="60" value="${+settings.mins||10}" style="width:110px"></label></div><div class="bar"><label class="fld" style="flex:1;min-width:240px">Student registration form link<input type="url" id="sReg" value="${esc(settings.regUrl||"")}" placeholder="https://forms.office.com/r/..."></label><button class="btn pri" id="sSave">Save settings</button></div>
+ <p class="note">QR check-in now happens inside the student app. The Microsoft Forms link is only a backup for when the internet is down: students can still fill in the form and you import its results.</p></section>
  <section class="card"><div class="ttl"><h2>DLM 4A student list</h2><span class="mute">${roster.length} students</span></div>
  <div class="regbox"><div><b>Recommended: students register themselves</b><br><span class="mute">Students scan the registration QR and type only their matric number. Name and college email come from their Microsoft account, so they always match QR check-in.</span></div>
  <div class="acts2"><button class="btn or" id="rQr" ${settings.regUrl?"":"disabled"}>Show registration QR</button><label class="btn pri" for="rFile">Import student list (.xlsx / .csv)</label><input type="file" id="rFile" accept=".xlsx,.xls,.csv" hidden></div></div>
@@ -580,7 +650,8 @@ ${locked||st.mode==="TASK"?"":`<div class="qrcard"><div><b>QR check-in</b><br><s
  ${changes.length?`<details><summary>Class list changes (${changes.length})</summary>${[...new Set(changes.map(c=>+c.week))].sort((a,b)=>a-b).map(chgBox).join("")}</details>`:""}</section>`};
 function pick(w,m){if(st.dirty&&!st.confirmLeave){st.confirmLeave=[w,m];toast("Unsaved changes. Tap the meeting again to leave without saving.");return}
  if(st.confirmLeave&&(st.confirmLeave[0]!==w||st.confirmLeave[1]!==m)&&st.dirty){st.confirmLeave=[w,m];toast("Unsaved changes. Tap the meeting again to leave without saving.");return}
- st.w=w;st.m=m;st.rec={};st.via={};st.review=[];st.dirty=false;st.modeFor=null;st.edit=false;st.confirmLeave=null;st.justSaved=null;render()}
+ st.w=w;st.m=m;st.rec={};st.via={};st.review=[];st.dirty=false;st.modeFor=null;st.edit=false;st.confirmLeave=null;st.justSaved=null;render();
+ if(db)syncCheckins(sidOf(w,m),false)}
 function bindAtt(){
  const rq=$("rQr");if(rq)rq.onclick=()=>showReg();
  const ru=$("rUn");if(ru)ru.onclick=async()=>{const un=roster.filter(p=>!p.email);const txt="LAW2523 DLM 4A: students who have not registered for QR attendance yet. Please register here using your college Microsoft account:\n"+(settings.regUrl||"")+"\n\n"+un.map((p,i)=>`${i+1}. ${p.name} (${p.matrik})`).join("\n");try{await navigator.clipboard.writeText(txt);toast("List copied. Paste it into the class WhatsApp group.")}catch(e){toast("The browser blocked copying.")}};
@@ -590,6 +661,7 @@ function bindAtt(){
  document.querySelectorAll("[data-addrev]").forEach(b=>b.onclick=async()=>{const r=st.review[+b.dataset.addrev];if(!r||!r.add)return;const np={id:Math.random().toString(36).slice(2,9),name:r.add.name,matrik:"",email:r.add.email};await saveRoster([...roster,np].sort(ord));st.rec[np.id]="H";st.via[np.id]={t:"QR",ok:true};st.review=st.review.filter(x=>x!==r);st.dirty=true;toast(np.name+" added and marked present. Add the matric number later by importing the registration list.");render()});
  const ss=$("sSave");if(ss)ss.onclick=async()=>{const u=$("sUrl").value.trim();if(u&&!/^https:\/\//.test(u))return toast("The link must start with https://");const rg=$("sReg").value.trim();if(rg&&!/^https:\/\//.test(rg))return toast("The link must start with https://");await saveSettings({regUrl:rg,formUrl:u,mins:Math.min(60,Math.max(2,+$("sMin").value||10))});toast("Settings saved.");render()};
  const qs=$("qStart");if(qs)qs.onclick=()=>startQr();
+ const qy=$("qSync");if(qy)qy.onclick=async()=>{const n=await syncCheckins(sidOf(st.w,st.m),true);toast(n<0?"Could not get the check-ins. Check the internet connection.":n?`${n} check-in(s) added. Tap Save.`:"No new check-ins for this meeting.")};
  const qf=$("qFile");if(qf)qf.onchange=()=>{if(qf.files[0])importForms(qf.files[0])};
  document.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>pick(+b.dataset.wk,+b.dataset.mm));
  const e1=$("aEdit");if(e1)e1.onclick=()=>{st.edit=true;st.justSaved=null;render()};
@@ -638,21 +710,44 @@ let hk=null,hkFor="";const hcache=new Map();
 async function qcode(id,win){const key=qkGet();if(!key)return "";if(hkFor!==key){hk=await crypto.subtle.importKey("raw",new Uint8Array(key.match(/../g).map(h=>parseInt(h,16))),{name:"HMAC",hash:"SHA-256"},false,["sign"]);hkFor=key;hcache.clear()}
  const ck=id+"|"+win;if(hcache.has(ck))return hcache.get(ck);const b=new Uint8Array(await crypto.subtle.sign("HMAC",hk,new TextEncoder().encode("law2523|"+ck)));
  const c=String(((b[0]<<24>>>0)+(b[1]<<16)+(b[2]<<8)+b[3])%9000+1000);hcache.set(ck,c);return c}
+/* check-ins made in the student app: merged into the meeting being marked */
+const hmT=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+async function syncCheckins(id,manual){let rows;try{rows=await rpc("lec_checkins",{k:lecKey(),mid:id})}catch(e){return -1}
+ if(sidOf(st.w,st.m)!==id)return 0;if(!st.edit&&findS(st.w,st.m)&&!manual)return 0;
+ let n=0;(rows||[]).forEach(r=>{if(!roster.some(p=>p.id===r.student_id))return;if(st.via[r.student_id]?.t?.startsWith("QR")&&st.rec[r.student_id])return;
+  if(!["MC","SL","L","H"].includes(st.rec[r.student_id])){st.rec[r.student_id]="H";n++}st.via[r.student_id]={t:"QR "+hmT(r.created_at),ok:true}});
+ if(n){st.dirty=true;st.confirmSave=false;render()}return n}
 async function startQr(){
  await needKey();
  const id=sidOf(st.w,st.m),w=st.w,m=st.m;let Q;try{Q=await lib(QRLIB,"qrcode")}catch(e){return toast("Could not load the QR maker. Check the internet connection.")}
- const qr=Q(0,"M");qr.addData(settings.formUrl);qr.make();
+ if(findS(w,m)&&!st.edit){st.edit=true;render()}
+ const qr=Q(0,"M");qr.addData(APP_URL+"#in="+id);qr.make();
  const o=$("qrov");o.classList.remove("reg");o.hidden=false;$("qrWk").textContent=`Week ${w} · Meeting ${m}`;$("qrImg").innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true});
  const log={codes:[...((qrLogs[id]||{}).codes||[])]};let end=Date.now()+(+settings.mins||10)*60000,curW=-1,tick=0;
  const newCode=async()=>{const wn=Math.floor(Date.now()/QW);if(wn===curW)return;curW=wn;tick=wn*QW;let c="";try{c=await qcode(id,wn)}catch(e){}if(!/^\d{4}$/.test(c)){c=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000);if(!startQr.warned){startQr.warned=1;toast("Codes on this screen can only be checked on this same device.")}}$("qrCode").textContent=c;$("qrHc").textContent="Code "+c;log.codes.push({c,t:Date.now()});saveQr(id,{codes:log.codes,week:w,meeting:m})};
- const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrHc").textContent="";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen and import the Forms results.";clearInterval(qrRun);qrRun=null;return}
+ const loop=()=>{const now=Date.now();if(now>=end){$("qrCode").textContent="Closed";$("qrHc").textContent="";$("qrBar").style.width="0%";$("qrLeft").textContent="Check-in closed";$("qrNote").textContent="Close this screen, check the list, then tap Save.";clearInterval(qrRun);qrRun=null;return}
   if(Math.floor(now/QW)!==curW)newCode();$("qrBar").style.width=Math.max(0,100-(now-tick)/300)+"%";const s=Math.ceil((end-now)/1000);$("qrLeft").textContent=`Check-in closes in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
- $("qrNote").textContent="Scan the QR code, sign in with your college Microsoft account, then type the code shown here. The code changes every 30 seconds.";
+ $("qrNote").textContent="Scan the QR code with your phone camera, type your matric number and the code shown here. The code changes every 30 seconds.";
+ /* live count: who has checked in, who has not */
+ const seen=new Set();let fails=0;const live=async()=>{if($("qrov").hidden)return;let rows=[],fl=[];try{[rows,fl]=await Promise.all([rpc("lec_checkins",{k:lecKey(),mid:id}),rpc("lec_fails",{k:lecKey(),mid:id})])}catch(e){$("qrFail").textContent="Connection problem. Retrying...";return}
+  const ids=new Set((rows||[]).map(r=>r.student_id)),inList=roster.filter(p=>ids.has(p.id)),not=roster.filter(p=>!ids.has(p.id));
+  $("qrCnt").innerHTML=`${inList.length}<small> / ${roster.length}</small>`;$("qrHn").textContent=`${inList.length} / ${roster.length} checked in`+(not.length?` · ${not.length} not yet`:"");$("qrNotT").textContent=not.length?`Not checked in yet (${not.length})`:"Everyone has checked in";
+  $("qrNot").innerHTML=not.map(p=>`<li>${esc((p.name.split(/\s+(?:BIN|BINTI|BT|B\.|A\/L|A\/P)\s+/i)[0]||p.name).split(" ").slice(0,3).join(" "))}</li>`).join("");
+  fails=(fl||[]).length;$("qrFail").textContent=fails?`${fails} failed attempt(s), shown in the review list after you close this screen.`:"";
+  let added=0;(rows||[]).forEach(r=>{if(seen.has(r.student_id))return;seen.add(r.student_id);if(sidOf(st.w,st.m)===id&&roster.some(p=>p.id===r.student_id)){if(!["MC","SL","L","H"].includes(st.rec[r.student_id]))st.rec[r.student_id]="H";st.via[r.student_id]={t:"QR "+hmT(r.created_at),ok:true};added++}});
+  if(added){st.dirty=true;st.confirmSave=false}};
+ $("qrHn").textContent="";clearInterval(startQr.lv);live();startQr.lv=setInterval(live,3000);startQr.id=id;
  $("qrExt").onclick=()=>{end=Math.max(end,Date.now())+120000;if(!qrRun){curW=-1;newCode();qrRun=setInterval(loop,250)}toast("Check-in extended by 2 minutes.")};
  $("qrClose").onclick=closeQr;
  clearInterval(qrRun);curW=-1;await newCode();qrRun=setInterval(loop,250);loop();
 }
-function closeQr(){clearInterval(qrRun);qrRun=null;$("qrov").hidden=true;render()}
+async function closeQr(){clearInterval(qrRun);qrRun=null;clearInterval(startQr.lv);$("qrov").hidden=true;const id=startQr.id;startQr.id=null;
+ if(id&&id===sidOf(st.w,st.m)&&!$("qrov").classList.contains("reg")){await syncCheckins(id,true);let fl=[];try{fl=await rpc("lec_fails",{k:lecKey(),mid:id})}catch(e){}
+  const why={"wrong or expired code":"typed a wrong or expired code","other phone":"tried with a different phone from the one linked to this matric number (reset it in Student info if they changed phones)","phone of another student":"used a phone that is linked to another student","not in list":"typed a matric number that is not in the class list"};
+  const last=new Map();(fl||[]).forEach(f=>last.set(f.matrik+"|"+f.reason,f));const rv=[];last.forEach(f=>{const p=roster.find(x=>normK(x.matrik)===f.matrik);if(p&&st.rec[p.id]==="H"&&f.reason==="wrong or expired code")return;rv.push(`${p?p.name:f.matrik} ${why[f.reason]||f.reason} at ${hmT(f.created_at)}.`)});
+  let abs=0;roster.forEach(p=>{if(!st.rec[p.id]){st.rec[p.id]="TH";abs++}});st.review=rv;st.dirty=true;st.confirmSave=false;
+  const h=roster.filter(p=>st.via[p.id]?.t?.startsWith("QR")).length;toast(`${h} checked in by QR, ${abs} marked absent${rv.length?`, ${rv.length} to review`:""}. Check, then tap Save.`)}
+ render()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("qrov").hidden)closeQr()});
 const parseT=v=>{if(v instanceof Date)return v.getTime();if(typeof v==="number")return Math.round((v-25569)*864e5)+new Date().getTimezoneOffset()*6e4;const m=String(v).match(/(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return NaN;let [_,a,b,c,h,mi,se,ap]=m;a=+a;b=+b;c=+c;h=+h;let y,mo,d;if(a>31){y=a;mo=b;d=c}else{y=c<100?2000+c:c;if(a>12){d=a;mo=b}else{mo=a;d=b}}if(ap){ap=ap.toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0}return new Date(y,mo-1,d,h,+mi,+(se||0)).getTime()};
 const inWin=(t,x)=>{for(let k=-14;k<=14;k++){const tt=t+k*36e5;if(tt>=x.t-60000&&tt<=x.t+180000)return true}return false};
@@ -764,9 +859,9 @@ V.report=()=>{startData();const ss=wkSessions(),h=H(),lim=LIM();
  const avg=st_.filter(([,x])=>x.pct!==null);const avgP=avg.length?Math.round(avg.reduce((a,[,x])=>a+x.pct,0)/avg.length):null;
  const metas=[];for(let w=1;w<=12;w++)for(let m=1;m<=2;m++){const s=findS(w,m);let pc=null;if(s&&roster.length){let a=0,n=0;roster.forEach(p=>{const v=s.rec?.[p.id];if(v){n++;if(v==="H"||v==="L")a++}});pc=n?Math.round(a/n*100):null}metas.push({w,m,s,pc,date:mDate(w,m)})}
  const cell=(p,mt)=>{const v=mt.s?.rec?.[p.id];return v?`<td class="g g${v}" title="W${mt.w} M${mt.m}">${MK[v]}</td>`:`<td class="g">${mt.s?"-":""}</td>`};
- return `<section class="card"><div class="ttl"><h2>Attendance report</h2><span class="acts2"><button class="btn" id="xPub">Update student report</button><button class="btn pri" id="xDl">Download official Excel</button></span></div>
+ return `<section class="card"><div class="ttl"><h2>Attendance report</h2><span class="acts2"><button class="btn pri" id="xDl">Download official Excel</button></span></div>
  <p class="mute" style="margin-top:0">${esc(S("course"))} · ${esc(S("cls"))} · ${esc(S("session"))} · ${h} hours per class, ${TOT()} hours in total</p>
- <div id="pubBox" class="wbx or" hidden><b>Last step: put the file in the student app.</b> 1. Open the upload page below (sign in to GitHub if asked). 2. Drag in <b>attendance.json</b> from your Downloads folder. 3. Tap <b>Commit changes</b>. Students see the new records in about 2 minutes.<br><a class="btn sm" style="margin-top:8px" href="${GH_UP}" target="_blank" rel="noopener">Open GitHub upload page</a></div>
+ <p class="mute" style="margin-top:0">Students' own reports (My attendance) update by themselves after each save.</p>
  <div class="facts f4"><div><b>${ss.length}/24</b><span>Meetings recorded</span></div><div><b>${avgP===null?"-":avgP+"%"}</b><span>Class attendance</span></div><div><b style="color:var(--bad)">${over.length}</b><span>Exceeded a limit</span></div><div><b style="color:var(--warn)">${warn.length}</b><span>One absence from a limit</span></div></div>
  <div class="rule"><b>Rule (Clause 4.3.4, Diploma Programme KPM Academic Regulations, 12th Edition 2021):</b> absence without reason may not exceed 10% of total class hours (${lim.toFixed(1)} of ${TOT()} hours, so at most ${Math.floor(lim/h)} classes). Absence with an MC or supporting letter has a separate 10% limit (${Math.floor(lim/h)} classes). Late counts as present. Beyond these limits the student must repeat the course and an F grade is recorded (Clause 4.3.4.3), and may be barred (Clause 4.4).</div>
  ${S("w1")?"":`<div class="msg">Set the Week 1 date in Semester setup below so the report shows the planned date of every class.</div>`}
@@ -806,10 +901,7 @@ function stuHtml(){const p=roster.find(x=>x.id===repStu);if(!p)return"";const x=
  <div class="scroll" style="max-height:50vh;overflow:auto;margin-top:12px"><table><thead><tr><th>Class</th><th>Date</th><th>Status</th><th>Check-in</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-stu]");if(b){repStu=b.dataset.stu;render()}if(e.target.id==="stuX"||e.target.id==="stuM"){repStu=null;render()}});
 const GH_UP="https://github.com/adamihsan1987-source/LAW2523-DLM4A-Sesi3-2026-2027/upload/main/data";
-function bindReport(){const xp=$("xPub");if(xp)xp.onclick=async()=>{if(!roster.length)return toast("Add the student list first.");
- const b=new Blob([JSON.stringify(buildPub())],{type:"application/json"});let dls=null;try{dls=await window.claude?.use?.("downloads")}catch(e){}
- try{if(dls)await dls.save({filename:"attendance.json",data:b});else{const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="attendance.json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(e){if(e?.code==="declined")return;return toast("The file could not be saved.")}
- const box=$("pubBox");if(box){box.hidden=false;box.scrollIntoView({block:"nearest"})}};
+function bindReport(){
  const sv=$("eSave");if(sv)sv.onclick=async()=>{await saveSettings({session:$("eSes").value.trim(),course:$("eCou").value.trim(),cls:$("eCls").value.trim(),lecturer:$("eLec").value.trim(),w1:$("eW1").value,d1:+$("eD1").value,d2:+$("eD2").value,v1:$("eV1").value.trim(),v2:$("eV2").value.trim(),brk:+$("eBrk").value,time:$("eTm").value.trim(),hours:Math.min(4,Math.max(1,+$("eHrs").value||2)),bl:[...document.querySelectorAll(".eBl:checked")].map(x=>+x.value)});toast("Semester setup saved.");render()};
  const dl=$("xDl");if(dl)dl.onclick=()=>downloadXlsx();
 }
@@ -927,8 +1019,13 @@ const SO=!!window.LAW_STUDENT_ONLY;if(SO){store.set("law_role","student");try{se
 const QKH="a6cfc5f3ff2a33f7590154d5d160de7735d6b7dac4e4b092eb46493432dbb039";
 const lk=(location.hash.match(/^#lk=([0-9a-f]{64})$/)||[])[1];
 if(lk){history.replaceState(null,"","#");sha(lk).then(v=>{if(v!==QKH)return;unlocked=true;try{sessionStorage.setItem("law_pen",PWH);localStorage.setItem("law_qk",lk)}catch(e){}store.del("law_role");role="lecturer";$("pilih").hidden=true;go("desk")})}
-const h=lk?"":location.hash.slice(1);
-if(lk){}else if(h==="lecturer"&&!SO&&!window.LAW_LECTURER_URL){history.replaceState(null,"","#");store.del("law_role");setTimeout(()=>choose("lecturer"),300)}else if(SO||store.get("law_role")==="student"){role="student";$("pilih").hidden=true;
+const ciM=(location.hash.match(/^#in=(W\d\d_M[12])$/)||[])[1];
+const setupK=(location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})$/)||[])[1];
+if(ciM){ciMid=ciM;history.replaceState(null,"","#checkin");role="student";$("pilih").hidden=true;view="checkin";render()}
+addEventListener("hashchange",()=>{const m=(location.hash.match(/^#in=(W\d\d_M[12])$/)||[])[1];if(!m)return;ciMid=m;ciRes=null;history.replaceState(null,"","#checkin");if(role!=="lecturer")role="student";$("pilih").hidden=true;view="checkin";render();window.scrollTo(0,0)});
+if(setupK){history.replaceState(null,"","#");saveKey(setupK).then(ok=>{toast(ok?"This device is set up for lecturer access. Enter your password to continue.":"This setup link is not valid, or there is no internet connection.");if(ok){store.del("law_role");showPicker();setTimeout(()=>choose("lecturer"),400)}})}
+const h=lk||ciM||setupK?"":location.hash.slice(1);
+if(lk||ciM||setupK){}else if(h==="lecturer"&&!SO&&!window.LAW_LECTURER_URL){history.replaceState(null,"","#");store.del("law_role");setTimeout(()=>choose("lecturer"),300)}else if(SO||store.get("law_role")==="student"){role="student";$("pilih").hidden=true;
  if(/^topic-[1-6]$/.test(h))go("topic",+h.split("-")[1]);else if(NAV.student.some(x=>x[0]===h)||h==="sow")go(h);else go("home");}
 else if(unlocked){role="lecturer";$("pilih").hidden=true;go(NAV.lecturer.some(x=>x[0]===h)?h:"desk")}
 }
