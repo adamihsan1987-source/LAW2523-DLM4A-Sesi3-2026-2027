@@ -1022,7 +1022,8 @@ if(lk){history.replaceState(null,"","#");sha(lk).then(v=>{if(v!==QKH)return;unlo
 const ciM=(location.hash.match(/^#in=(W\d\d_M[12])$/)||[])[1];
 const setupK=(location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})$/)||[])[1];
 if(ciM){ciMid=ciM;history.replaceState(null,"","#checkin");role="student";$("pilih").hidden=true;view="checkin";render()}
-addEventListener("hashchange",()=>{const m=(location.hash.match(/^#in=(W\d\d_M[12])$/)||[])[1];if(!m)return;ciMid=m;ciRes=null;history.replaceState(null,"","#checkin");if(role!=="lecturer")role="student";$("pilih").hidden=true;view="checkin";render();window.scrollTo(0,0)});
+addEventListener("hashchange",()=>{const sk=(location.hash.match(/^#setup=([A-Za-z0-9_-]{20,})$/)||[])[1];if(sk){history.replaceState(null,"","#");saveKey(sk).then(ok=>{toast(ok?"This device is set up for lecturer access. Enter your password to continue.":"This setup link is not valid, or there is no internet connection.");if(ok){store.del("law_role");showPicker();setTimeout(()=>choose("lecturer"),400)}});return}
+ const m=(location.hash.match(/^#in=(W\d\d_M[12])$/)||[])[1];if(!m)return;ciMid=m;ciRes=null;history.replaceState(null,"","#checkin");if(role!=="lecturer")role="student";$("pilih").hidden=true;view="checkin";render();window.scrollTo(0,0)});
 if(setupK){history.replaceState(null,"","#");saveKey(setupK).then(ok=>{toast(ok?"This device is set up for lecturer access. Enter your password to continue.":"This setup link is not valid, or there is no internet connection.");if(ok){store.del("law_role");showPicker();setTimeout(()=>choose("lecturer"),400)}})}
 const h=lk||ciM||setupK?"":location.hash.slice(1);
 if(lk||ciM||setupK){}else if(h==="lecturer"&&!SO&&!window.LAW_LECTURER_URL){history.replaceState(null,"","#");store.del("law_role");setTimeout(()=>choose("lecturer"),300)}else if(SO||store.get("law_role")==="student"){role="student";$("pilih").hidden=true;
