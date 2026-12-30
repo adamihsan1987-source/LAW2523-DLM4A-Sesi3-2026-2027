@@ -278,6 +278,12 @@ table.grid thead .sn{z-index:3}.gh.wk1{border-left:1px solid var(--line)}
 .regstat{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}.regstat>div{flex:1;min-width:200px}
 .impbox{border:2px solid var(--pri2);border-radius:14px;padding:14px;margin-bottom:12px}
 #qrov.reg #qrExt,#qrov.reg .qbar,#qrov.reg .qlive{display:none}
+.pf{background:var(--tint);border-radius:14px;padding:14px;margin-top:12px}.pf label{display:block;font-weight:700;margin:10px 0 6px}
+.pf select,.pf textarea,.pf input[type=file]{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.pf textarea{min-height:70px;resize:vertical}.pfm{margin-top:8px;font-weight:600}
+.exl{display:grid;gap:10px}.exi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+.exi .ex1{flex:1;min-width:220px}.exi .ex2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.exi input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink);min-width:160px}
+.pv{position:fixed;inset:0;z-index:80;background:rgba(10,16,40,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}.pv img{max-width:100%;max-height:80vh;border-radius:10px;background:#fff}.pv .row{gap:8px}
 .qhn{display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:#2fbf71;color:#fff;font-weight:800}.qhn:empty,#qrov.reg .qhn{display:none}
 .qlive{max-width:1600px;margin:18px auto 0;display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
 .qlive .qn{background:#fff;color:#14215c;border-radius:20px;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;min-width:220px}
@@ -467,7 +473,10 @@ function buildPub(){const ss=wkSessions().slice().sort((a,b)=>a.id.localeCompare
  sessions:ss.map(x=>({id:x.id,week:x.week,meeting:x.meeting,date:x.date||planned(x.week,x.meeting),mode:x.mode||"F2F"})),students:{}};
  roster.forEach(p=>{const k=normK(p.matrik);if(k)out.students[k]=ss.map(x=>x.rec?.[p.id]||"")});return out}
 let pub=null,pubErr="";
+let myEx=[],pfOpen=null,pfMsg="";
+const EXK={MC:"Medical certificate (MC)",SL:"Supporting letter",OTHER:"Other reason"};
 async function loadPub(){const k=normK(LS.get("law_myk",""));if(!k){pub=null;return}
+ rpc("my_excuses",{m:k}).then(r=>{myEx=r||[];const o=$("myOut");if(o&&view==="myatt"&&pub&&pub.k===k){o.innerHTML=myHtml();bindProof()}}).catch(()=>{});
  try{const r=await rpc("my_attendance",{m:k});if(!r||!r.sessions)throw 0;pub={...r,students:r.me?{[k]:r.me}:{}};pub.k=k;pubErr=""}catch(e){pub=null;pubErr="The attendance report cannot be loaded right now. Check your internet connection and try again."}}
 function myHtml(){const k=normK(LS.get("law_myk",""));if(!k)return "";if(!pub||pub.k!==k)return `<p class="mute">${pubErr||"Loading..."}</p>`;
  const a=pub.students[k];if(!a)return `<p class="mute">No record was found for <b>${esc(LS.get("law_myk",""))}</b>. Check the matric number (for example PDL-2503-001).</p>`;
@@ -477,15 +486,39 @@ function myHtml(){const k=normK(LS.get("law_myk",""));if(!k)return "";if(!pub||p
  const fmtD=d=>{try{return new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return d}};
  return `<div class="facts"><div><b>${pct===null?"-":pct+"%"}</b><span>Attendance</span></div><div><b>${(c.H+c.L)*h}/${rec*h}</b><span>Hours attended so far</span></div><div><b>${uH} h</b><span>Absent without reason</span></div><div><b>${eH} h</b><span>MC / supporting letter</span></div></div>
  <p class="mute" style="margin:10px 0 0">Limits: absence without reason up to ${lim} hours (10%) ${SL_[uS]} · absence with MC or a supporting letter up to ${lim} hours (10%) ${SL_[eS]} · ${pub.total} hours in total.</p>${msg}
- <table class="stack" style="margin-top:14px"><thead><tr><th>Week</th><th>Class</th><th>Date</th><th>Mode</th><th>Status</th></tr></thead><tbody>
- ${pub.sessions.map((x,i)=>{const v=a[i];return `<tr><td>Week ${x.week}</td><td>Meeting ${x.meeting}</td><td>${esc(fmtD(x.date))}</td><td>${esc(MODE[x.mode]||x.mode||"")}</td><td>${v?`<span class="chip ${v==="TH"?"bad":v==="H"||v==="L"?"okc":"or"}">${SNAME[v]}</span>`:"-"}</td></tr>`}).join("")}</tbody></table>
+ ${c.TH?`<p style="margin:12px 0 0">Absent for a reason? Tap <b>Send proof</b> next to the class to upload a photo or PDF of your MC or supporting letter.</p>`:""}
+ <table class="stack" style="margin-top:14px"><thead><tr><th>Week</th><th>Class</th><th>Date</th><th>Mode</th><th>Status</th><th>Proof</th></tr></thead><tbody>
+ ${pub.sessions.map((x,i)=>{const v=a[i],ex=myEx.find(e=>e.meeting_id===x.id);let pc="";
+  if(ex&&ex.status==="pending")pc=`<span class="chip or">Sent, waiting</span>`;else if(ex&&ex.status==="accepted")pc=`<span class="chip okc">Accepted</span>`;
+  else if(ex&&ex.status==="rejected")pc=`<span class="chip bad">Not accepted</span>${ex.lecturer_note?`<br><span class="mute" style="font-size:13px">${esc(ex.lecturer_note)}</span>`:""}`;
+  if(v==="TH"&&(!ex||ex.status!=="accepted"))pc+=`${pc?"<br>":""}<button class="btn sm" data-pf="${esc(x.id)}" style="margin-top:4px">${ex?"Send again":"Send proof"}</button>`;
+  return `<tr><td>Week ${x.week}</td><td>Meeting ${x.meeting}</td><td>${esc(fmtD(x.date))}</td><td>${esc(MODE[x.mode]||x.mode||"")}</td><td>${v?`<span class="chip ${v==="TH"?"bad":v==="H"||v==="L"?"okc":"or"}">${SNAME[v]}</span>`:"-"}</td><td>${pc||"-"}</td></tr>
+  ${pfOpen===x.id?`<tr><td colspan="6" style="padding:0"><form class="pf" id="pfF"><b>Proof for Week ${x.week} Meeting ${x.meeting} (${esc(fmtD(x.date))})</b>
+   <label for="pfK">Reason</label><select id="pfK">${Object.entries(EXK).map(([k2,l])=>`<option value="${k2}">${l}</option>`).join("")}</select>
+   <label for="pfN">Short note (optional)</label><textarea id="pfN" maxlength="500" placeholder="e.g. Fever, went to the clinic"></textarea>
+   <label for="pfFile">Photo or PDF (up to 5 MB)</label><input type="file" id="pfFile" accept="image/*,application/pdf" required>
+   <div class="pfm" id="pfMsg" aria-live="polite">${esc(pfMsg)}</div>
+   <div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" id="pfGo">Send</button><button type="button" class="btn" id="pfNo">Cancel</button></div></form></td></tr>`:""}`}).join("")}</tbody></table>
  <p class="mute" style="font-size:13px;margin-top:10px">Updated ${esc(new Date(pub.updated).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}. Records appear once your lecturer saves the attendance.</p>`}
 V.myatt=()=>`<section class="card"><div class="ttl"><h2>My attendance</h2><span class="mute">${esc(S("cls"))} · ${esc(S("session"))}</span></div>
  <form id="myF" class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px"><label for="myK" class="mute" style="width:100%">Matric number</label><input id="myK" value="${esc(LS.get("law_myk",""))}" placeholder="PDL-2503-001" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:180px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)"><button class="btn pri">Check</button></form>
  <div id="myOut">${myHtml()}</div></section>`;
-function bindMy(){const f=$("myF");if(!f)return;const show=()=>{const o=$("myOut");if(o)o.innerHTML=myHtml()};
+/* student sends a photo or PDF of an MC or supporting letter for a class marked absent */
+const PFERR={matrik:"This matric number is not in the class list.",device:"Send the proof from the phone you use for QR check-in, or ask your lecturer to reset it.",notabsent:"This class is no longer marked absent.",type:"Only photos (JPG, PNG) or PDF files can be sent.",size:"The file is bigger than 5 MB. Take a smaller photo or compress the PDF.",decided:"Your lecturer has already accepted a proof for this class.",bad:"Could not send. Try again."};
+function shrinkImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1600,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.82)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(blob)});
+function bindProof(){document.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{pfOpen=b.dataset.pf;pfMsg="";$("myOut").innerHTML=myHtml();bindProof();const f=$("pfF");if(f)f.scrollIntoView({block:"nearest"})});
+ const no=$("pfNo");if(no)no.onclick=()=>{pfOpen=null;$("myOut").innerHTML=myHtml();bindProof()};
+ const f=$("pfF");if(!f)return;f.onsubmit=async e=>{e.preventDefault();const fl=$("pfFile").files[0],msg=$("pfMsg");if(!fl){msg.textContent="Choose a photo or PDF first.";return}
+  $("pfGo").disabled=true;msg.style.color="";msg.textContent="Sending...";
+  try{let blob=fl,mime=fl.type,name=fl.name||"proof";
+   if(mime==="application/pdf"){if(fl.size>5*1024*1024)throw {code:"size"}}else if(/^image\//.test(mime)){blob=await shrinkImg(fl);mime="image/jpeg";name=name.replace(/\.[^.]+$/,"")+".jpg"}else throw {code:"type"};
+   const r=await rpc("submit_excuse",{m:LS.get("law_myk",""),dev:devId(),mid:pfOpen,kind:$("pfK").value,note:$("pfN").value.trim(),fname:name,mime,b64:await b64of(blob)});
+   if(!r||!r.ok)throw {code:r&&r.error};pfOpen=null;toast("Proof sent. Your lecturer will check it.");myEx=await rpc("my_excuses",{m:normK(LS.get("law_myk",""))}).catch(()=>myEx)||myEx;$("myOut").innerHTML=myHtml();bindProof()}
+  catch(x){$("pfGo").disabled=false;msg.style.color="var(--bad)";msg.textContent=x&&x.code?(PFERR[x.code]||PFERR.bad):"No internet connection, or the photo could not be read. Try again."}}}
+function bindMy(){const f=$("myF");if(!f)return;const show=()=>{const o=$("myOut");if(o){o.innerHTML=myHtml();bindProof()}};
  f.onsubmit=async e=>{e.preventDefault();LS.set("law_myk",$("myK").value.trim());$("myOut").innerHTML=`<p class="mute">Loading...</p>`;await loadPub();show()};
- if(LS.get("law_myk",""))loadPub().then(show)}
+ bindProof();if(LS.get("law_myk",""))loadPub().then(show)}
 /* ---------- student QR check-in (opened by scanning the class QR) ---------- */
 let ciMid="",ciRes=null;
 const devId=()=>{let d=LS.get("law_dev","");if(!/^[A-Za-z0-9-]{16,64}$/.test(d)){d=(crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join(""));LS.set("law_dev",d)}return d};
@@ -513,6 +546,7 @@ V.desk=()=>{startData();const ws=sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id)),
  <div class="facts"><div><b>${roster.length}</b><span>Students</span></div><div><b>${tot}/24</b><span>Meetings recorded</span></div><div><b>${avg}</b><span>Average attendance</span></div></div>
  <p class="note" id="modeNote">${modeNote}</p></section>
  ${(()=>{const f=roster.map(p=>stat(p)).filter(x=>worst(x)!=="ok");const o=f.filter(x=>worst(x)==="over").length;return f.length?`<div class="okbar" style="background:var(--ortint);border-color:light-dark(#f6d3a8,#5a4220);box-shadow:inset 4px 0 0 var(--or)"><span class="okic" style="background:var(--or)">!</span><span><b>${o?`${o} student(s) have exceeded an absence limit.`:""} ${f.length-o?`${f.length-o} student(s) are one absence away from a limit.`:""}</b><br><span class="mute">Check the report and take early action.</span></span><button class="btn sm" data-go="report">Open report</button></div>`:""})()}
+ ${exCard()}
  <section class="card"><div class="ttl"><h2>Lecturer access on your devices</h2></div>
  <p class="mute" style="margin-top:0">To use the lecturer view on another phone or laptop, open the lecturer setup link there once. Keep this link private: it gives access to class data.</p>
  <div class="bar" style="margin-bottom:0"><button class="btn" id="dkCopy">Copy setup link</button><button class="btn" id="dkWa">Send to my WhatsApp</button><button class="btn or" id="dkOff">Remove access from this device</button></div></section>
@@ -521,7 +555,34 @@ V.desk=()=>{startData();const ws=sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id)),
   <button class="tc" data-go="schedule"><span class="tno" style="background:var(--or);height:64px">${svg("cal",30)}</span><span><b>Timetable & calendar</b><small>SOW, this week, next class and key dates</small></span></button>
   <button class="tc" data-go="materials"><span class="tno" style="background:var(--pri);height:64px">${svg("folder",30)}</span><span><b>Manage materials</b><small>Notes, slides and teaching videos by topic</small></span></button>
  </div></section>`};
-function bindDesk(){const L=()=>APP_URL+"#setup="+lecKey();
+/* absence proofs sent by students: view, then accept as MC / supporting letter, or reject */
+let proofList=null,exAt=0,exBusy=false;
+setInterval(()=>{if(db&&(view==="desk"||view==="attendance")&&!document.hidden)loadEx()},20000);
+async function loadEx(force){if(!db||exBusy||(!force&&Date.now()-exAt<20000&&proofList))return;exBusy=true;try{proofList=await rpc("lec_excuses",{k:lecKey()})||[];exAt=Date.now()}catch(e){proofList=proofList||[]}exBusy=false;if(view==="desk"||view==="attendance")render()}
+const exWho=e=>{const p=roster.find(x=>x.id===e.student_id);return p?p.name:e.matrik};
+const exWhen=id=>{const m=id.match(/^W(\d\d)_M([12])$/);return m?`Week ${+m[1]} · Meeting ${m[2]}`:id};
+function exCard(){if(!db)return "";if(proofList===null){loadEx();return ""}loadEx();
+ const pend=proofList.filter(e=>e.status==="pending"),done=proofList.filter(e=>e.status!=="pending").slice(0,15);
+ const item=(e,act)=>`<div class="exi"><div class="ex1"><b>${esc(exWho(e))}</b> <span class="mute">${esc(exWhen(e.meeting_id))} · ${esc(fmtD(planned(+e.meeting_id.slice(1,3),+e.meeting_id.slice(5))))}</span><br><span class="chip ${e.kind==="MC"?"okc":"or"}">${esc(EXK[e.kind]||e.kind)}</span> ${e.note?`<span>${esc(e.note)}</span>`:""}<br><span class="mute" style="font-size:13px">Sent ${esc(new Date(e.created_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}${e.status!=="pending"?` · ${e.status==="accepted"?`Accepted as ${SNAME[e.accepted_as]||e.accepted_as}`:"Not accepted"}${e.lecturer_note?`: ${esc(e.lecturer_note)}`:""}`:""}</span></div>
+  <div class="ex2"><button class="btn sm" data-exv="${e.id}">View ${e.mime==="application/pdf"?"PDF":"photo"}</button>${act?`<button class="btn sm pri" data-exa="${e.id}" data-as="MC">Accept as MC</button><button class="btn sm" data-exa="${e.id}" data-as="SL">Accept as supporting letter</button><input id="exn${e.id}" placeholder="Reason if not accepted"><button class="btn sm or" data-exr="${e.id}">Not accept</button>`:`<button class="btn sm" data-exu="${e.id}">Undo</button>`}</div></div>`;
+ return `<section class="card" id="exCard"><div class="ttl"><h2>Absence proofs</h2><span class="mute">${pend.length?`${pend.length} waiting`:"Nothing waiting"}</span></div>
+ ${pend.length?`<div class="exl">${pend.map(e=>item(e,true)).join("")}</div>`:`<p class="mute" style="margin:0">Students who were marked absent can send a photo or PDF of their MC or supporting letter from My attendance. They appear here.</p>`}
+ ${done.length?`<details style="margin-top:12px"><summary>Checked (${done.length})</summary><div class="exl" style="margin-top:8px">${done.map(e=>item(e,false)).join("")}</div></details>`:""}</section>`}
+async function exView(id){toast("Opening...");let f;try{f=await rpc("lec_excuse_file",{k:lecKey(),eid:+id})}catch(e){}if(!f)return toast("Could not open the file.");
+ const bin=Uint8Array.from(atob(f.b64),ch=>ch.charCodeAt(0)),url=URL.createObjectURL(new Blob([bin],{type:f.mime})),g=document.createElement("div");g.className="pv";
+ g.innerHTML=(f.mime==="application/pdf"?`<p style="color:#fff;margin:0">PDF: ${esc(f.name)}</p>`:`<img src="${url}" alt="Proof sent by the student">`)+`<div class="row"><a class="btn pri" href="${url}" target="_blank" rel="noopener" download="${esc(f.name)}">${f.mime==="application/pdf"?"Open PDF":"Open full size"}</a><button class="btn" id="pvX">Close</button></div>`;
+ document.body.appendChild(g);const x=()=>{g.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};$("pvX").onclick=x;g.onclick=e=>{if(e.target===g)x()}}
+async function exDecide(id,st,as){const e=proofList.find(x=>String(x.id)===String(id));if(!e)return;const note=st==="rejected"?($("exn"+id)?.value||"").trim():"";
+ const ex=sessions.find(x=>x.id===e.meeting_id);
+ try{if(ex){const want=st==="accepted"?as:(e.status==="accepted"?"TH":null);if(want&&ex.rec?.[e.student_id]!==want){const d={...ex};delete d.id;d.rec={...(ex.rec||{}),[e.student_id]:want};d.edited=todayISO();await db.doc("kehadiran/"+e.meeting_id).set(d)}}
+  await rpc("lec_decide_excuse",{k:lecKey(),eid:+id,st,as_code:as||null,lnote:note});
+  toast(st==="accepted"?`Accepted. ${exWho(e)} is now ${SNAME[as]} for ${exWhen(e.meeting_id)}.`:st==="rejected"?"Marked as not accepted. The student can see your reason.":"Moved back to waiting.")}
+ catch(x){toast("Could not save. Check the internet connection.")}await loadEx(true)}
+function bindEx(){document.querySelectorAll("[data-exv]").forEach(b=>b.onclick=()=>exView(b.dataset.exv));
+ document.querySelectorAll("[data-exa]").forEach(b=>b.onclick=()=>{b.disabled=true;exDecide(b.dataset.exa,"accepted",b.dataset.as)});
+ document.querySelectorAll("[data-exr]").forEach(b=>b.onclick=()=>{b.disabled=true;exDecide(b.dataset.exr,"rejected")});
+ document.querySelectorAll("[data-exu]").forEach(b=>b.onclick=()=>{b.disabled=true;exDecide(b.dataset.exu,"pending")})}
+function bindDesk(){bindEx();const L=()=>APP_URL+"#setup="+lecKey();
  const c=$("dkCopy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(L());toast("Setup link copied. Open it on your other device.")}catch(e){prompt("Copy this setup link:",L())}};
  const w=$("dkWa");if(w)w.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("LAW2523 lecturer setup link (private, do not share):\n"+L()),"_blank","noopener");
  const o=$("dkOff");if(o)o.onclick=()=>{if(o.dataset.c!=="1"){o.dataset.c="1";o.textContent="Tap again to remove";return}try{localStorage.removeItem("law_lk")}catch(e){}location.href=APP_URL}}
@@ -613,6 +674,7 @@ V.attendance=()=>{startData();
  </section>
  <section class="card"><div class="ttl mh"><div><h2 style="white-space:nowrap">Week ${st.w} · Meeting ${st.m}</h2><div class="mute" style="margin-top:4px;font-weight:600">${esc(DAYN[+S(st.m===1?"d1":"d2")]||"")} · ${esc(S("time"))}</div></div><span class="mute">Date: <b>${esc(fmtD(ex&&!st.edit?ex.date:(st.rep?st.rdate:todayISO())))}</b> ${ex&&!st.edit?"":(st.rep?"(replacement date)":"(today, set automatically)")}${planned(st.w,st.m)&&!ex&&planned(st.w,st.m)!==todayISO()?` · planned ${esc(fmtD(planned(st.w,st.m)))}`:""}</span></div>
  ${banner}
+ ${(()=>{if(proofList===null)loadEx();const n=(proofList||[]).filter(e=>e.status==="pending").length;return n?`<div class="chg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>${n} absence proof(s)</b> sent by students are waiting for you.</span><button class="btn sm" data-go="desk">Review on Desk</button></div>`:""})()}
  ${chgBox(st.w)}
  ${(()=>{const pd=planned(st.w,st.m),hol=HOL[pd],note=CALNOTE[st.w];const ro=locked;
   return `<div class="cls">
