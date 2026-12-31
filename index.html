@@ -207,6 +207,23 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .okbar.fresh{animation:pop .6s ease}@keyframes pop{0%{transform:scale(.97);opacity:.4}100%{transform:none;opacity:1}}
 .st button:disabled{opacity:.55;cursor:default}
 </style>
+<style>
+.lpg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.lpw{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}.lpw.now{border-color:var(--pri2);box-shadow:inset 0 0 0 1px var(--pri2)}
+.lpw h3{font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lpm{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);cursor:pointer;width:100%}
+.lpm:hover{background:var(--tint)}.lpm>b{width:44px;height:44px;border-radius:10px;background:var(--tint);color:var(--pri2);display:grid;place-items:center}
+.lpm span span{display:block}.lpm small{color:var(--mute);font-size:13px;display:block}.lpm .chip{display:inline-flex}.lpd summary{color:var(--pri2)}.lpd summary::after{content:"\25BE";margin-left:8px}.lpd[open] summary::after{content:"\25B4"}.lpm .t{font-weight:700;font-size:15px;line-height:1.3}
+.lpb{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}.lpb h3{font-size:19px;margin-bottom:4px}.lpb textarea{field-sizing:content;min-height:140px;line-height:1.55;resize:vertical;border-radius:12px}
+.lpa{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lpq{margin:14px 0 0}.lpq>b{display:block;font-size:15px;margin-bottom:6px}
+.lpc{display:flex;gap:8px;flex-wrap:wrap}.lpc button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 14px;font-weight:600;font-size:15px;cursor:pointer;text-align:left;line-height:1.3}
+.lpc button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.lpc.hd button[aria-pressed=true]{background:#b85d0f;border-color:#b85d0f}
+.lps{background:var(--tint);border-radius:14px;padding:14px;margin-top:12px}.lps p{margin:6px 0 0;white-space:pre-wrap}
+.lpd ul,.lpd ol{margin:4px 0 14px;padding-left:22px}.lpd h4{margin:0;font-size:15px}
+.lpf{position:sticky;bottom:12px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 8px 24px rgba(23,32,58,.14)}.lpf .sv{flex:1;min-width:120px}
+@media(max-width:760px){.lpf{bottom:76px;flex-wrap:nowrap;padding:10px}.lpf .sv{min-width:0;font-size:13px;line-height:1.3}.lpf .btn{padding:0 12px}}
+</style>
 <main id="app"></main>
 <nav class="bnav" id="bnav"></nav>
 <style>
@@ -372,7 +389,7 @@ const deckImg=(t,d,i)=>`slides/t${t}/${d.id.split(".")[1]}-${String(i).padStart(
 const EXS={1:[{t:"Reinforcement Exercise",s:"Subtopics 1.1 to 1.4",d:"10 MCQ · 10 True/False · 2 short essays · 30 marks",e:"Due: Thursday, 24 Dec 2026, 11:45 PM",u:"https://forms.cloud.microsoft/r/Yma6NwTgq4"}],
  2:[{t:"Reinforcement Exercise",s:"Offer, Acceptance and Consideration (Subtopics 2.1 to 2.3)",d:"20 MCQ · 20 True/False · 4 short essays · 60 marks",w:"Opens: Thursday, 24 Dec 2026, 11:00 AM",e:"Due: Thursday, 24 Dec 2026, 11:59 PM",n:"Consideration is for self-study: watch the video and read the slides on Consideration in this app first.",u:"https://forms.cloud.microsoft/r/Dt3sLS3rzU"}]};
 const RES=[["nota","Notes","Concise notes for each subtopic with key sections and cases.","#2346c4","var(--tint)"],["slaid","Slides","Lecture slides for revision.","#0a8f8a","light-dark(#e3f6f5,#132e2d)"],["video","Teaching videos","Animated videos with subtitles.","#d6336c","light-dark(#fde8ef,#33161f)"],["latihan","Exercises","MCQ, True/False and ILAC scenario questions.","#e2761b","var(--ortint)"]];
-const NAV={student:[["home","Home","home"],["topics","Topics","book"],["myatt","Attendance","users"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["info","Students","idc"],["report","Report","chart"]]};
+const NAV={student:[["home","Home","home"],["topics","Topics","book"],["myatt","Attendance","users"],["exercises","Exercises","check"]],lecturer:[["desk","Desk","desk"],["materials","Materials","folder"],["plans","Lesson plans","nota"],["schedule","Schedule","cal"],["attendance","Attendance","users"],["info","Students","idc"],["report","Report","chart"]]};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)};
 let role=null,view="home",topicN=1,matTab="nota";
@@ -418,7 +435,7 @@ async function choose(r){
 function showPicker(){role=null;unlocked=false;try{sessionStorage.removeItem("law_pen")}catch(e){}store.del("law_role");$("pilih").hidden=false;history.replaceState(null,"","#");window.scrollTo(0,0)}
 $("pPel").onclick=()=>choose("student");$("pPen").onclick=()=>choose("lecturer");
 function go(v,n){view=v;if(n)topicN=n;const h=v==="topic"?"topic-"+topicN:v;if(location.hash!=="#"+h)history.replaceState(null,"","#"+h);render();window.scrollTo({top:0})}
-function navHtml(cls){const cur=(view==="topic"||view==="sow")?"topics":view;return NAV[role].map(([k,l,i])=>`<a href="#${k}" data-go="${k}" class="${k===cur?"on":""}">${cls?svg(i):""}${l}</a>`).join("")}
+function navHtml(cls){const cur=(view==="topic"||view==="sow")?"topics":view==="plans"&&cls?"desk":view;return NAV[role].filter(x=>!(cls&&x[0]==="plans")).map(([k,l,i])=>`<a href="#${k}" data-go="${k}" class="${k===cur?"on":""}">${cls?svg(i):""}${l}</a>`).join("")}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();go(a.dataset.go)}const t=e.target.closest("[data-topic]");if(t){go("topic",+t.dataset.topic)}if(e.target.closest("[data-switch]"))showPicker()});
 
 /* background: light, dark or follow the device */
@@ -432,10 +449,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-thm]");if(
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>applyThm(curThm()))}catch(e){}
 applyThm(curThm());
 function render(){
- $("tabs").innerHTML=navHtml(false);const b=$("bnav");b.innerHTML=navHtml(true);b.style.gridTemplateColumns=`repeat(${NAV[role].length},minmax(0,1fr))`;
+ $("tabs").innerHTML=navHtml(false);const b=$("bnav");b.innerHTML=navHtml(true);b.style.gridTemplateColumns=`repeat(${b.children.length},minmax(0,1fr))`;
  const who=SO?`<span class="mute">LAW2523 · DLM 4A · Session 3 2026/2027</span>`:role==="lecturer"?`<span class="mute">Signed in as: <b class="lec">Lecturer</b></span><span class="sright"><span class="thm" role="group" aria-label="Background">${thmBtns()}</span><button class="btn sm" data-switch>${svg("swap",18)}Lock &amp; switch</button></span>`:`<span class="mute">Viewing as: <b>Student</b></span><span class="sright"><span class="thm" role="group" aria-label="Background">${thmBtns()}</span><button class="btn sm" data-switch>${svg("swap",18)}Switch user</button></span>`;
  $("app").innerHTML=`<div class="siapa">${who}</div>`+V[view]();
- if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();if(view==="info")bindInfo();if(view==="checkin")bindCheckin();if(view==="desk")bindDesk();
+ if(view==="attendance")bindAtt();if(view==="report")bindReport();if(view==="myatt")bindMy();if(view==="info")bindInfo();if(view==="checkin")bindCheckin();if(view==="desk")bindDesk();if(view==="plans")bindPlans();
 }
 const tcard=t=>`<button class="tc" data-topic="${t.n}"><span class="tno" style="background:${t.c}">${t.n}</span><span><b>${t.name}</b><small>${t.subs.length} subtopic${t.subs.length>1?"s":""} · ${esc(t.wk)}</small>${MATS[t.n]?`<span class="chip okc" style="margin-top:8px">${[MATS[t.n].slaid&&"Slides",MATS[t.n].video&&"Videos"].filter(Boolean).join(" & ")} available</span>`:`<span class="chip or" style="margin-top:8px">Materials coming soon</span>`}</span></button>`;
 const V={};
@@ -572,6 +589,7 @@ V.desk=()=>{startData();const ws=sessions.filter(s=>/^W\d\d_M[12]$/.test(s.id)),
  <div class="bar" style="margin-bottom:0"><button class="btn" id="dkCopy">Copy setup link</button><button class="btn" id="dkWa">Send to my WhatsApp</button><button class="btn or" id="dkOff">Remove access from this device</button></div></section>
  <section class="card"><div class="ttl"><h2>Quick actions</h2></div><div class="tgrid">
   <button class="tc" data-go="attendance"><span class="tno" style="background:var(--ok);height:64px">${svg("users",30)}</span><span><b>Take attendance</b><small>Mark today's class and view the semester record</small></span></button>
+  <button class="tc" data-go="plans"><span class="tno" style="background:#7b4bd6;height:64px">${svg("nota",30)}</span><span><b>Lesson plans</b><small>24 plans for this session. Write your conclusion, reflection and action plan</small></span></button>
   <button class="tc" data-go="schedule"><span class="tno" style="background:var(--or);height:64px">${svg("cal",30)}</span><span><b>Timetable & calendar</b><small>SOW, this week, next class and key dates</small></span></button>
   <button class="tc" data-go="materials"><span class="tno" style="background:var(--pri);height:64px">${svg("folder",30)}</span><span><b>Manage materials</b><small>Notes, slides and teaching videos by topic</small></span></button>
  </div></section>`};
@@ -694,6 +712,7 @@ V.attendance=()=>{startData();
  </section>
  <section class="card"><div class="ttl mh"><div><h2 style="white-space:nowrap">Week ${st.w} · Meeting ${st.m}</h2><div class="mute" style="margin-top:4px;font-weight:600">${esc(DAYN[+S(st.m===1?"d1":"d2")]||"")} · ${esc(S("time"))}</div></div><span class="mute">Date: <b>${esc(fmtD(ex&&!st.edit?ex.date:(st.rep?st.rdate:todayISO())))}</b> ${ex&&!st.edit?"":(st.rep?"(replacement date)":"(today, set automatically)")}${planned(st.w,st.m)&&!ex&&planned(st.w,st.m)!==todayISO()?` · planned ${esc(fmtD(planned(st.w,st.m)))}`:""}</span></div>
  ${banner}
+ <button class="btn sm" data-lp="${sidOf(st.w,st.m)}" style="margin-bottom:12px">${svg("nota",18)}Open lesson plan</button>
  ${(()=>{if(proofList===null)loadEx();const n=(proofList||[]).filter(e=>e.status==="pending").length;return n?`<div class="chg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>${n} absence proof(s)</b> sent by students are waiting for you.</span><button class="btn sm" data-go="desk">Review on Desk</button></div>`:""})()}
  ${chgBox(st.w)}
  ${(()=>{const pd=planned(st.w,st.m),hol=HOL[pd],note=CALNOTE[st.w];const ro=locked;
@@ -1097,6 +1116,140 @@ function sowHtml(stu){const nwk=(nowWeek()||[""])[0];const cur=/^W\d+$/.test(nwk
  <div class="keyd" style="margin-top:16px"><div><b>Assessors</b><span>${SOW.assessors.map(esc).join("<br>")}</span></div><div><b>Prepared / verified</b><span>${esc(SOW.prepared)}<br>${esc(SOW.verified)}<br>${esc(SOW.date)}</span></div><div><b>References</b><span>${SOW.refs.map(esc).join("<br><br>")}</span></div></div>
  <p class="note">Source: SOW LAW2523 Session 3 2026/2027, KPM Bandar Penawar. For internal circulation only.</p></section>`}
 V.sow=()=>sowHtml(true);
+
+/* ---------- lecturer: lesson plans (official form, own Conclusion / Reflection / Action Plan, writing help) ---------- */
+let plans=null,lessons={},aiKey="",signB64="",lpId=null,lp=null,lpDirty=false,lpT=null,lpSug=null,lpBusy="",lpUndo={},lpSub=false,lpAiOpen=false;
+const LPF=[["conc","Conclusion","What the class learned today, with one logistics example."],["refl","Reflection on learning outcome achievement","What the students understood, and what was still difficult."],["act","Action plan","What you will do in the next class."]];
+const LPPART={active:"Active",mixed:"Only a few answered",quiet:"Quiet"},LPTIME={ok:"On time",over:"Ran over time",early:"Finished early"};
+const dmy=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return y?`${d}/${m}/${y}`:String(s||"")};
+const lpPlan=id=>(plans||[]).find(p=>p.id===id);
+const lpNew=p=>{const s=findS(p.w,p.m);return{conc:p.conc.join("\n"),refl:"",act:"",clear:[],hard:[],part:"",time:"",note:"",cdate:s&&s.rep?s.date:planned(p.w,p.m)||p.date,ctime:"11.30 AM - 1.30 PM",cven:s&&s.rep&&s.venue?s.venue:p.venue,date:"",sign:true}};
+const lpStat=id=>{const x=lessons[id];return x&&x.conc?.trim()&&x.refl?.trim()&&x.act?.trim()?"done":x?"draft":""};
+const LPCHIP={done:'<span class="chip okc">Complete</span>',draft:'<span class="chip or">Draft</span>',"":'<span class="chip">Not filled</span>'};
+async function lpInit(){startData();
+ if(!plans)try{plans=await(await fetch("lesson/plans.json")).json()}catch(e){plans=[]}
+ if(!lpSub){lpSub=true;await ready;
+  if(db){db.collection("lesson").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());lessons=o;
+     if(lpId&&!lpDirty&&lp&&o[lpId]&&Object.keys(o[lpId]).some(k=>k!=="at"&&JSON.stringify(o[lpId][k])!==JSON.stringify(lp[k]))){lp={...lpNew(lpPlan(lpId)),...o[lpId]};lpRer()}else if(!lpId)lpRer()},()=>{});
+   db.doc("kelas/ai").onSnapshot(s=>{aiKey=s.exists?s.data().key||"":"";if(!lpId)lpRer()},()=>{});
+   db.doc("kelas/sign").onSnapshot(s=>{signB64=s.exists?s.data().b64||"":""},()=>{})}
+  else{lessons=LS.get("law_lesson",{});signB64=LS.get("law_sign","")}}
+ lpRer()}
+const lpRer=()=>{if(role!=="lecturer"||view!=="plans")return;const a=document.activeElement;if(a&&$("app").contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName))return;render()};
+function lpOpen(id){const p=lpPlan(id);if(!p){lpId=null;lp=null;return}lpId=id;lp={...lpNew(p),...(lessons[id]||{})};lpDirty=false;lpSug=null;lpBusy="";lpUndo={}}
+async function lpGo(id){await lpFlush();if(!plans)await lpInit();if(id)lpOpen(id);else{lpId=null;lp=null}go("plans")}
+async function lpFlush(){clearTimeout(lpT);if(!lpId||!lpDirty)return true;const id=lpId,d={...lp,at:new Date().toISOString()},sig=JSON.stringify(lp);lpSt("Saving...");
+ try{if(db)await db.doc("lesson/"+id).set(d);else{lessons[id]=d;LS.set("law_lesson",lessons)}lessons[id]=d;if(lpId===id&&JSON.stringify(lp)===sig){lpDirty=false;lpSt("Saved")}return true}
+ catch(e){lpSt("Not saved. Check the internet connection.");return false}}
+const lpSt=t=>{const s=$("lpSt");if(s)s.textContent=t};
+function lpTouch(){lpDirty=true;lpSt("Not saved yet");clearTimeout(lpT);lpT=setTimeout(lpFlush,1500)}
+addEventListener("beforeunload",e=>{if(lpDirty){lpFlush();e.preventDefault()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lp]");if(b)lpGo(b.dataset.lp)});
+
+/* writing help without AI: sentences are built only from what the lecturer ticked */
+const andL=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const capS=s=>{s=String(s||"").trim();return s?s[0].toUpperCase()+s.slice(1)+(/[.!?]$/.test(s)?"":"."):""};
+const lpHas=()=>lp.clear.length||lp.hard.length||lp.part||lp.time||lp.note.trim();
+function lpRefl(){const o=[];if(lp.clear.length)o.push(`${S("cls")} understood ${andL(lp.clear)} well.`);
+ if(lp.hard.length)o.push(`${lp.clear.length?"However, some students":"Some students"} still needed help with ${andL(lp.hard)}.`);else if(lp.clear.length)o.push("The learning outcomes were achieved.");
+ if(lp.part)o.push({active:"Students took an active part in the class activities.",mixed:"Participation was uneven, with a few students answering most of the questions.",quiet:"The class was quiet and needed more prompting."}[lp.part]);
+ if(lp.time)o.push({ok:"The lesson finished on time.",over:"The lesson ran over time, so the last part was rushed.",early:"The lesson finished early, so there was time for extra questions."}[lp.time]);
+ if(lp.note.trim())o.push(capS(lp.note));return o.join(" ")}
+function lpAct(p){const o=[],a=p.chips.filter(c=>lp.hard.includes(c[0])).slice(0,2);
+ a.forEach((c,i)=>o.push(i?`I will also ${c[1]}.`:`In the next class, I will ${c[1]}.`));
+ if(!a.length){const n=plans[plans.indexOf(p)+1];o.push(n?`Start the next class with a five-minute recap, then continue with ${n.sub[0]}.`:"Use the revision days to go through past questions and the topics that students find difficult.")}
+ if(lp.time==="over")o.push("The part that was rushed will be completed first.");
+ if(lp.part==="mixed"||lp.part==="quiet")o.push("I will ask questions by name so that more students take part.");return o.join(" ")}
+
+/* AI help: Google Gemini with the lecturer's own free key, or Claude in a new tab */
+const lpScrub=t=>{let s=String(t||"");roster.forEach(p=>{const n=String(p.name||"").trim();if(n.length>4)s=s.split(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")).join("a student");if(p.matrik)s=s.split(p.matrik).join("")});return s};
+function lpPrompt(f,mode,p){const nm={conc:"Conclusion",refl:"Reflection on Learning Outcome Achievement",act:"Action Plan"}[f],s=findS(p.w,p.m);let att="";if(s){const v=roster.map(r=>s.rec?.[r.id]).filter(Boolean);att=`${v.filter(x=>x==="H"||x==="L").length} of ${v.length} students attended.`}
+ const facts=[`Course: LAW2523 Business Law, class ${S("cls")}, Diploma in Integrated Logistics Management, Malaysia.`,`Week ${p.w}, meeting ${p.m}. Topic: ${p.topic}. Subtopics: ${p.sub.join("; ")}.`,`Learning outcomes: ${p.tlo.join("; ")}.`,`Class type: ${MODE[p.mode]}.`];
+ if(f!=="conc"){if(att)facts.push(att);if(lp.clear.length)facts.push(`Students understood: ${lp.clear.join("; ")}.`);if(lp.hard.length)facts.push(`Still difficult: ${lp.hard.join("; ")}.`);if(lp.part)facts.push(`Participation: ${LPPART[lp.part]}.`);if(lp.time)facts.push(`Time: ${LPTIME[lp.time]}.`);if(lp.note.trim())facts.push(`Lecturer's note: ${lp.note.trim()}`)}
+ if(f==="act"&&lp.refl.trim())facts.push(`Reflection already written: ${lp.refl.trim()}`);
+ const rule="Write in simple, natural English, as the lecturer. Use only the facts given and never invent what happened in class. No bullet points, headings, dashes or quotation marks around the answer. Reply with the text only.";
+ if(mode==="fix")return lpScrub(`You help a Malaysian law lecturer with a lesson plan. Improve the "${nm}" text below: correct the grammar and make it clear and professional. Keep the meaning, the facts and about the same length. If the text is in Malay, give it in English.\n${rule}\n\nFor context only:\n${facts.slice(0,2).join("\n")}\n\nText:\n${lp[f].trim()}`);
+ const how={conc:"Write the Conclusion in two short paragraphs (about 80 words in total). The first sums up the law that was taught. The second starts with \"In logistics:\" and gives one practical example. Mention a section number or case only if you are sure it is correct under Malaysian law.",refl:"Write the Reflection in 3 to 4 sentences (about 60 words): what the students understood, what was still difficult, and how the class went.",act:"Write the Action Plan in 1 to 3 sentences (about 40 words): the concrete steps for the next class, based on what was still difficult."}[f];
+ return lpScrub(`You help a Malaysian law lecturer with a lesson plan. ${how}\n${rule}\n\nFacts:\n${facts.join("\n")}`)}
+async function gem(prompt,key){let last="";for(const m of ["gemini-flash-latest","gemini-3.5-flash-lite"]){let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}]})})}catch(e){throw new Error("The AI service cannot be reached. Check the internet connection.")}
+  const j=await r.json().catch(()=>null);
+  if(r.ok){const t=(j?.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim().replace(/\s*[\u2013\u2014]\s*/g,", ");if(t)return t;last="The AI gave an empty answer. Try again.";continue}
+  if((r.status===400&&/key/i.test(j?.error?.message||""))||r.status===401||r.status===403)throw new Error("Google did not accept the key. Check the key in AI help settings.");
+  last=r.status===429?"The free AI limit has been reached for now. Try again later.":"The AI service is busy. Try again in a moment."}
+ throw new Error(last)}
+async function lpAI(f,mode){const p=lpPlan(lpId);if(mode==="fix"&&!lp[f].trim())return toast("Type your text first.");
+ if(mode==="new"&&f==="refl"&&!lpHas())return toast("Answer \"How did the class go?\" first.");
+ if(mode==="new"&&f==="act"&&!lp.hard.length&&!lp.note.trim()&&!lp.refl.trim())return toast("Tick what was difficult, or write the reflection first.");
+ const q=lpPrompt(f,mode,p),id=lpId;
+ if(!aiKey){lpSug={f,claude:q};render();$("lpSug")?.scrollIntoView({block:"nearest"});return}
+ lpBusy=f;lpSug=null;render();
+ try{const t=await gem(q,aiKey);if(lpId===id)lpSug={f,mode,t}}catch(e){if(lpId===id)lpSug={f,mode,err:e.message}}
+ lpBusy="";if(lpId===id&&view==="plans"){render();$("lpSug")?.scrollIntoView({block:"nearest"})}}
+function lpPut(f,t){if(lp[f].trim()&&lp[f]!==t)lpUndo[f]=lp[f];lp[f]=t;lpSug=null;lpTouch();render()}
+
+/* fill the official Word form */
+const JZ="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+async function lpWord(){const p=lpPlan(lpId);toast("Preparing Word file...");lpFlush();
+ try{const Z=await lib(JZ,"JSZip"),z=await Z.loadAsync(await(await fetch(`lesson/${p.id}.docx`)).arrayBuffer());let x=await z.file("word/document.xml").async("string");
+  const xe=s=>String(s??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const para=(k,v,blank)=>{x=x.replace(new RegExp(`<w:p[ >](?:(?!</w:p>)[\\s\\S])*?\\{\\{${k}\\}\\}[\\s\\S]*?</w:p>`),m=>{let l=String(v||"").split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!l.length)l=Array(blank).fill("");return l.map((s,i)=>(i?m.replace(/ w14:(paraId|textId)="[^"]*"/g,""):m).replace(`{{${k}}}`,()=>xe(s))).join("")})};
+  para("CONC",lp.conc,3);para("REFL",lp.refl,5);para("ACT",lp.act,5);
+  for(const [k,v] of [["CDATE",dmy(lp.cdate)],["CTIME",lp.ctime],["CVEN",lp.cven],["DATE",dmy(lp.date)]])x=x.replace(`{{${k}}}`,()=>xe(v));
+  z.file("word/document.xml",x);if(lp.sign&&signB64)z.file("word/media/image3.png",signB64,{base64:true});
+  const b=await z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download=`LESSON_PLAN_W${p.w}_S3_M${p.m}_2026.docx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Word file downloaded.")}
+ catch(e){console.error(e);toast("The Word file could not be made. Check the internet connection.")}}
+/* signature: a picture, or an old signed lesson plan in Word (the signature is taken from it) */
+async function lpSignFile(f){try{let blob=f;if(/\.docx$/i.test(f.name)){const z=await(await lib(JZ,"JSZip")).loadAsync(await f.arrayBuffer());const doc=await z.file("word/document.xml").async("string"),rel=await z.file("word/_rels/document.xml.rels").async("string"),i=doc.indexOf("Prepared by"),r=doc.slice(0,i).match(/r:embed="([^"]+)"/g),id=r&&r[r.length-1].match(/"([^"]+)"/)[1],t=(rel.match(new RegExp(`<Relationship [^>]*Id="${id}"[^>]*>`))||[""])[0].match(/Target="([^"]+)"/);if(!t||i<0)throw 0;blob=await z.file("word/"+t[1]).async("blob")}
+  const u=URL.createObjectURL(blob),im=await new Promise((ok,no)=>{const k=new Image();k.onload=()=>ok(k);k.onerror=no;k.src=u}),W=600,H2=312,c=document.createElement("canvas");c.width=W;c.height=H2;const q=Math.min(W/im.width,H2/im.height);c.getContext("2d").drawImage(im,(W-im.width*q)/2,(H2-im.height*q)/2,im.width*q,im.height*q);URL.revokeObjectURL(u);
+  signB64=c.toDataURL("image/png").split(",")[1];if(db)await db.doc("kelas/sign").set({b64:signB64});else LS.set("law_sign",signB64);toast("Signature saved.");render()}catch(e){toast("No signature found in this file. Choose a PNG picture or a signed lesson plan.")}}
+
+const lpList=()=>{const cur=(nowWeek()||[""])[0],n=plans.filter(p=>lpStat(p.id)==="done").length;
+ return `<section class="card"><div class="ttl"><h2>Lesson plans</h2><span class="chip bl">${n} of 24 complete</span></div>
+ <p class="mute" style="margin-top:0">Every plan follows the Scheme of Work and the official form. Open a meeting, write your Conclusion, Reflection and Action Plan, then download the Word file.</p>
+ <div class="lpg">${Array.from({length:12},(_,i)=>i+1).map(w=>`<div class="lpw ${cur==="W"+w?"now":""}"><h3>Week ${w}${isBL(w)?'<span class="blt">BL</span>':""}</h3>${plans.filter(p=>p.w===w).map(p=>`<button class="lpm" data-lp="${p.id}"><b>M${p.m}</b><span><span class="t">${esc(p.sub.join(" · "))}</span><small>${esc(sh(lessons[p.id]?.cdate||planned(p.w,p.m)||p.date))} · ${esc(MODE[p.mode])}</small><span style="margin-top:6px">${LPCHIP[lpStat(p.id)]}</span></span></button>`).join("")}</div>`).join("")}</div></section>
+ <section class="card"><div class="ttl"><h2>AI help</h2>${aiKey?'<span class="chip okc">On</span>':'<span class="chip">Not set up</span>'}</div>
+ ${aiKey?`<p class="mute" style="margin-top:0">AI help works inside each lesson plan, on all your lecturer devices.</p><div class="bar" style="margin:0"><button class="btn" id="aiChg">Change key</button><button class="btn" id="aiDel">Turn off</button></div>`:`<p class="mute" style="margin-top:0">Without a key, the AI buttons prepare the request and open Claude for you. To get answers inside the app, add a free Google Gemini key once.</p>${lpAiOpen?"":'<button class="btn pri" id="aiChg">Set up AI in the app</button>'}`}
+ ${lpAiOpen?`<form id="aiF" class="lps"><b>Add your free Gemini key</b><ol style="margin:8px 0;padding-left:22px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with your own Google account.</li><li>Choose Create API key and copy it. Do not add a payment card.</li><li>Paste it here.</li></ol>
+  <label class="fld">Gemini key<input id="aiK" type="password" autocomplete="off" required></label><p class="note" id="aiM" aria-live="polite">Google may use text sent on the free plan to improve its products, so student names from the class list are removed before sending.</p>
+  <div class="bar" style="margin:10px 0 0"><button class="btn pri" id="aiOk">Test and save</button><button type="button" class="btn" id="aiNo">Cancel</button></div></form>`:""}</section>`};
+const lpSugHtml=f=>{if(lpBusy===f)return `<div class="lps" aria-live="polite">Writing...</div>`;const g=lpSug;if(!g||g.f!==f)return"";
+ if(g.err)return `<div class="lps" id="lpSug"><b>AI help did not work</b><p>${esc(g.err)}</p><div class="lpa"><button class="btn sm" data-ai="${f}:${g.mode}">Try again</button><button class="btn sm" data-sx>Close</button></div></div>`;
+ if(g.claude)return `<div class="lps" id="lpSug"><b>Ask Claude</b><p>Claude opens in a new tab with the request already filled in. Copy its answer, come back and paste it in the box above.</p><div class="lpa"><a class="btn sm pri" href="https://claude.ai/new?q=${encodeURIComponent(g.claude)}" target="_blank" rel="noopener">Open Claude</a><button class="btn sm" id="lpCp">Copy request</button><button class="btn sm" data-sx>Close</button></div></div>`;
+ return `<div class="lps" id="lpSug" aria-live="polite"><b>${g.mode==="fix"?"Improved text":"AI draft"}</b><p>${esc(g.t)}</p><div class="lpa"><button class="btn sm pri" id="lpUse">Use this</button><button class="btn sm" data-ai="${f}:${g.mode}">Try again</button><button class="btn sm" data-sx>Keep mine</button></div><p class="note">Check that it is true for your class and that the law is correct before you use it.</p></div>`};
+const lpForm=()=>{const p=lpPlan(lpId),i=plans.indexOf(p),s=findS(p.w,p.m),li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+ const v=s?roster.map(r=>s.rec?.[r.id]).filter(Boolean):[],att=v.length?`${v.filter(x=>x==="H"||x==="L").length} of ${v.length} students attended`:"Attendance not recorded yet";
+ const pick=(k,o)=>Object.entries(o).map(([a,l])=>`<button type="button" data-pk="${k}:${a}" aria-pressed="${lp[k]===a}">${l}</button>`).join(""),many=k=>p.chips.map((c,j)=>`<button type="button" data-mk="${k}:${j}" aria-pressed="${lp[k].includes(c[0])}">${esc(capS(c[0]).slice(0,-1))}</button>`).join("");
+ const box=(f,extra)=>{const [,l,h]=LPF.find(x=>x[0]===f);return `<h3><label for="lp_${f}">${l}</label></h3><p class="mute" style="margin:0 0 8px">${h}</p><textarea id="lp_${f}" data-f="${f}" placeholder="Type here in your own words">${esc(lp[f])}</textarea><div class="lpa">${extra}<button class="btn sm" data-ai="${f}:new" ${lpBusy?"disabled":""}>Write with AI</button><button class="btn sm" data-ai="${f}:fix" ${lpBusy?"disabled":""}>Improve my writing</button>${lpUndo[f]!==undefined?`<button class="btn sm" data-un="${f}">Undo</button>`:""}</div>${lpSugHtml(f)}`};
+ return `<section class="card"><div class="bar" style="justify-content:space-between;margin-top:0"><button class="btn sm" id="lpBack">${svg("back",18)}All plans</button><span style="display:flex;gap:8px">${i>0?`<button class="btn sm" data-lp="${plans[i-1].id}" aria-label="Previous meeting">‹ W${plans[i-1].w} M${plans[i-1].m}</button>`:""}${i<23?`<button class="btn sm" data-lp="${plans[i+1].id}" aria-label="Next meeting">W${plans[i+1].w} M${plans[i+1].m} ›</button>`:""}</span></div>
+ <span class="chip bl">Week ${p.w} · Meeting ${p.m}</span> <span class="chip">${esc(MODE[p.mode])}</span><h2 style="font-size:clamp(22px,3vw,28px);margin:8px 0 4px">${esc(p.sub.join(" · "))}</h2><p class="mute" style="margin:0 0 14px">${esc(p.topic)} · ${esc(att)}</p>
+ <div class="bar"><label class="fld">Class date<input type="date" data-f="cdate" value="${esc(lp.cdate)}"></label><label class="fld">Time<input data-f="ctime" value="${esc(lp.ctime)}" style="width:190px"></label><label class="fld">Venue<input data-f="cven" value="${esc(lp.cven)}" style="width:220px"></label></div>
+ <details class="lpd"><summary>See the full lesson plan</summary><h4>Learning outcomes</h4><ol>${li(p.tlo)}</ol><h4>Content</h4><ol>${li(p.content)}</ol><h4>Prior knowledge</h4><ul>${li(p.prior)}</ul><h4>${esc(p.heads[0])}</h4><ul>${li(p.ind)}</ul><h4>${esc(p.heads[1])}</h4><ul>${li(p.deliver)}</ul><h4>${esc(p.heads[2])}</h4><ul>${li(p.act)}</ul><h4>Materials</h4><ul>${li(p.mats)}</ul><h4>Assessment for learning</h4><p style="margin:4px 0 14px">${esc(p.assess)}</p><h4>References</h4><ul>${li(p.refs)}</ul></details>
+ <div class="lpb">${box("conc",`<button class="btn sm" id="lpC0">Use the suggested text</button>`)}</div>
+ <div class="lpb"><h3>How did the class go?</h3><p class="mute" style="margin:0">Tick what really happened. The sentences below are written from your answers.</p>
+  <div class="lpq"><b>Students understood</b><div class="lpc">${many("clear")}</div></div><div class="lpq"><b>Still difficult</b><div class="lpc hd">${many("hard")}</div></div>
+  <div class="lpq"><b>Participation</b><div class="lpc">${pick("part",LPPART)}</div></div><div class="lpq"><b>Time</b><div class="lpc">${pick("time",LPTIME)}</div></div>
+  <div class="lpq"><label class="fld">Your own note (optional)<input data-f="note" value="${esc(lp.note)}" placeholder="For example: the role play worked well" autocomplete="off"></label></div></div>
+ <div class="lpb">${box("refl",`<button class="btn sm" id="lpR0">Write from my answers</button>`)}</div>
+ <div class="lpb">${box("act",`<button class="btn sm" id="lpA0">Write from my answers</button>`)}</div>
+ <div class="lpb"><h3>Prepared by</h3><div class="bar" style="margin-bottom:6px"><label class="fld">Date prepared<input type="date" data-f="date" value="${esc(lp.date)}"></label>${signB64?`<label class="clsrow chk" style="min-height:44px;align-items:center"><input type="checkbox" id="lpSg" ${lp.sign?"checked":""}><span>Add my signature</span></label>`:""}<label class="btn" for="lpSf">${signB64?"Change signature":"Add signature"}</label><input type="file" id="lpSf" accept="image/png,image/jpeg,.docx" hidden></div><p class="note" style="margin-top:0">Choose a picture of your signature, or a signed lesson plan in Word. It is kept in your private class data and students cannot see it.</p></div>
+ <div class="lpf"><span class="sv mute" id="lpSt" aria-live="polite">${lpDirty?"Not saved yet":lessons[p.id]?"Saved":"Changes are saved automatically"}</span><button class="btn" id="lpSave">Save</button><button class="btn pri" id="lpDl">Download Word</button></div></section>`};
+V.plans=()=>{if(!plans){lpInit();return `<section class="card"><h2>Lesson plans</h2><p class="mute">Loading...</p></section>`}if(!plans.length)return `<section class="card"><h2>Lesson plans</h2><p class="mute">The lesson plans cannot be loaded. Check the internet connection.</p><button class="btn" id="lpRe">Try again</button></section>`;return lpId&&lp?lpForm():lpList()};
+function bindPlans(){const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on("lpRe",()=>{plans=null;render()});
+ on("aiChg",()=>{lpAiOpen=true;render();$("aiK")?.focus()});on("aiNo",()=>{lpAiOpen=false;render()});on("aiDel",async()=>{try{if(db)await db.doc("kelas/ai").set({key:""});aiKey="";toast("AI help is off.")}catch(e){toast("Could not save. Check the internet connection.")}render()});
+ const af=$("aiF");if(af)af.onsubmit=async e=>{e.preventDefault();const k=$("aiK").value.trim(),m=$("aiM");$("aiOk").disabled=true;m.textContent="Testing the key...";try{await gem("Reply with the word OK.",k);if(db)await db.doc("kelas/ai").set({key:k});aiKey=k;lpAiOpen=false;toast("AI help is ready.");render()}catch(x){m.textContent=x.message;$("aiOk").disabled=false}};
+ if(!lpId||!lp)return;const p=lpPlan(lpId);on("lpBack",()=>lpGo(null));
+ document.querySelectorAll("#app [data-f]").forEach(i=>i.oninput=()=>{lp[i.dataset.f]=i.value;lpTouch()});
+ document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const [k,a]=b.dataset.pk.split(":");lp[k]=lp[k]===a?"":a;lpTouch();document.querySelectorAll(`[data-pk^="${k}:"]`).forEach(x=>x.setAttribute("aria-pressed",lp[k]===x.dataset.pk.split(":")[1]))});
+ document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.mk.split(":"),t=p.chips[j][0],o=k==="clear"?"hard":"clear";lp[k]=lp[k].includes(t)?lp[k].filter(x=>x!==t):[...lp[k],t];lp[o]=lp[o].filter(x=>x!==t);lpTouch();["clear","hard"].forEach(q=>{document.querySelector(`[data-mk="${q}:${j}"]`).setAttribute("aria-pressed",lp[q].includes(t))})});
+ document.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>lpAI(...b.dataset.ai.split(":")));
+ document.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{const f=b.dataset.un;lp[f]=lpUndo[f];delete lpUndo[f];lpTouch();render()});
+ document.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>{lpSug=null;render()});
+ on("lpUse",()=>lpPut(lpSug.f,lpSug.t));on("lpCp",async()=>{try{await navigator.clipboard.writeText(lpSug.claude);toast("Request copied.")}catch(e){toast("Could not copy.")}});
+ on("lpC0",()=>lpPut("conc",p.conc.join("\n")));on("lpR0",()=>lpHas()?lpPut("refl",lpRefl()):toast("Answer \"How did the class go?\" first."));on("lpA0",()=>lpHas()?lpPut("act",lpAct(p)):toast("Answer \"How did the class go?\" first."));
+ const sg=$("lpSg");if(sg)sg.onchange=()=>{lp.sign=sg.checked;lpTouch()};const sf=$("lpSf");if(sf)sf.onchange=()=>{if(sf.files[0])lpSignFile(sf.files[0])};
+ on("lpSave",async()=>{lpDirty=true;if(await lpFlush())toast("Lesson plan saved.")});on("lpDl",lpWord)}
 
 /* ---------- table labels on phones ---------- */
 new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document.body,{childList:true,subtree:true});
